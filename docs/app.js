@@ -87,9 +87,29 @@ function bindPlayer(root) {
   const range = root.querySelector("input");
   let visible = false,
     enabled = !reduced.matches;
+  function alignClips() {
+    if (!second || second.seeking || first.seeking) return;
+    const time = first.currentTime;
+    if (Math.abs(second.currentTime - time) < 0.1) return;
+    // Seeking into unbuffered media can restart a slow range request every frame.
+    for (let i = 0; i < second.buffered.length; i++) {
+      if (second.buffered.start(i) <= time && time < second.buffered.end(i)) {
+        second.currentTime = time;
+        break;
+      }
+    }
+  }
   function update() {
     const active = visible && enabled;
     control.setAttribute("aria-label", active ? "Pause video" : "Play video");
+    if (active && second && clips.some((v) => v.readyState < 3)) {
+      for (const v of clips) {
+        v.pause();
+        if (v.preload !== "auto") v.preload = "auto";
+      }
+      return;
+    }
+    if (active) alignClips();
     clips.forEach((v) => {
       if (!active) {
         v.pause();
@@ -118,15 +138,14 @@ function bindPlayer(root) {
     update();
   });
   if (second) {
-    const sync = () => {
-      if (
-        second.readyState >= 1 &&
-        Math.abs(second.currentTime - first.currentTime) > 0.09
-      )
-        second.currentTime = first.currentTime;
-    };
-    first.addEventListener("timeupdate", sync);
-    second.addEventListener("loadedmetadata", sync);
+    for (const v of clips) {
+      v.addEventListener("canplay", update);
+      v.addEventListener("waiting", update);
+    }
+    first.addEventListener("timeupdate", () => {
+      if (!first.paused && !second.paused && second.readyState >= 3)
+        alignClips();
+    });
   }
   if (range)
     range.oninput = () => root.style.setProperty("--split", range.value + "%");
