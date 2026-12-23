@@ -183,8 +183,7 @@ summary {
   font-size: 15px;
 }
 .home-header .home-button:hover,
-.hero .home-button:hover,
-.lp-api .home-button:hover {
+.hero .home-button:hover {
   color: var(--ink);
   background: var(--white);
 }
@@ -429,9 +428,11 @@ input[type="range"] {
 .lp-live-facts li:before,
 .lp-proof-points li:before {
   content: "✓";
-  color: var(--lime);
   font-weight: 700;
   font-size: 20px;
+}
+.lp-live-facts li:before {
+  color: var(--lime);
 }
 .block,
 .lp-section,
@@ -573,8 +574,8 @@ figcaption {
   border-radius: 3px;
 }
 .lp-api-card {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--gray);
+  color: var(--ink);
   border-radius: 32px;
   padding: 56px;
 }
@@ -583,14 +584,13 @@ figcaption {
   padding-right: 260px;
 }
 .lp-eyebrow {
-  color: var(--lime);
   font-weight: 600;
   display: block;
   margin-bottom: 8px;
 }
 .lp-api-copy p {
   max-width: 710px;
-  color: #ccc;
+  color: var(--muted);
   margin-top: 12px;
 }
 .lp-proof-points {
