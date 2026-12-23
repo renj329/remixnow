@@ -1,5 +1,6 @@
 // Usage: node tools/compare.mjs [snapshot JSON] [website URL]
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
@@ -52,6 +53,15 @@ try {
     errors++;
     console.error(...args);
   };
+  // A new page URL alone still reuses a cached stylesheet.
+  const revision = createHash("sha256")
+    .update(readFileSync("docs/style.css"))
+    .digest("hex")
+    .slice(0, 10);
+  const href = await page.getAttribute('link[rel="stylesheet"]', "href");
+  const expected = `style.css?v=${revision}`;
+  if (href !== expected)
+    error("Update the stylesheet URL in docs/index.html to", expected);
   for (const [name, hex] of Object.entries(design.palette)) {
     if (view.palette[name].toLowerCase() !== hex)
       error(name, hex, view.palette[name]);
@@ -94,6 +104,12 @@ try {
       );
     }
   }
+  // Check the tall Safari window where a cached 991px hero left a 77px gap.
+  await page.setViewportSize({ width: 2240, height: 1068 });
+  const gap = await page.locator(".film-cover").evaluate((cover) =>
+    window.innerHeight - cover.getBoundingClientRect().bottom
+  );
+  if (gap > 0) error("Uncovered pixels below the hero", gap);
   console.log(
     design.sections.length,
     "sections,",
