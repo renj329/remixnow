@@ -31,13 +31,21 @@ try {
     ].map((el) => {
       const { height, y } = el.getBoundingClientRect();
       const content = el.cloneNode(true);
+      // Figma keeps the interactive comparison under the hero cover.
+      content.querySelector(".demo")?.removeAttribute("hidden");
       content
         .querySelectorAll("[hidden],.lp-language-short")
         .forEach((n) => n.remove());
       content.querySelectorAll("br").forEach((n) => n.replaceWith(" "));
       return { y, height, copy: content.textContent };
     });
-    return { palette, sections };
+    const examples = [...document.querySelectorAll("main > .block")].map(
+      (section) =>
+        section.querySelectorAll(".pair > figure .compare input[type=range]")
+          .length,
+    );
+    const cover = document.querySelector(".film-cover img");
+    return { palette, sections, examples, coverLoaded: !!cover?.naturalWidth };
   }, Object.keys(design.palette));
   let errors = 0;
   const error = (...args) => {
@@ -50,6 +58,19 @@ try {
   }
   if (view.sections.length !== design.sections.length)
     error("Section count differs");
+  if (!view.coverLoaded) error("Missing hero cover");
+  const pairs = design.sections.filter(
+    (s) => s.copy.split("Original Result ‹ ›").length === 3,
+  );
+  if (
+    view.examples.length !== pairs.length ||
+    view.examples.some((count) => count !== 2)
+  )
+    error(
+      "Expected two comparisons per example section",
+      pairs.length,
+      view.examples,
+    );
   const normalize = (s) => s.normalize("NFC").replace(/[✓\s]/gu, "");
   for (const [i, d] of design.sections.entries()) {
     const w = view.sections[i];

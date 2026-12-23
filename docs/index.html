@@ -40,7 +40,7 @@
   </head>
   <body id="top">
     <a class="lp-skip" href="#main">Skip to Content</a>
-    <header class="home-header is-scrolled">
+    <header class="home-header">
       <div class="home-container home-header-inner">
         <a class="lp-brand" href="#top"
           ><img
@@ -163,7 +163,7 @@
     </header>
     <main id="main" tabindex="-1">
       <section class="hero">
-        <div class="player demo" data-player>
+        <div class="player demo" data-player hidden>
           <video
             class="original"
             muted
@@ -193,7 +193,15 @@
             value="50"
             aria-label="Drag to compare the original and the result"
           />
-          <button class="play" type="button" aria-label="Play video"></button>
+          <button
+            type="button"
+            class="close-demo"
+            aria-label="Close character demo"
+          ></button
+          ><button class="play" type="button" aria-label="Play video"></button>
+        </div>
+        <div class="film-cover" aria-hidden="true">
+          <img src="assets/hero-film.png" fetchpriority="high" alt="" />
         </div>
         <div class="lp-hero-copy">
           <h1>Replace Characters<br /><em>in Any Video</em></h1>
@@ -201,6 +209,83 @@
             Upload a photo of the new character and swap anyone in your video.
             The original moves and expressions stay exactly the same.
           </p>
+          <ul class="lp-live-facts">
+            <li>One photo per character</li>
+            <li>Same performance and timing</li>
+            <li>Works in real time</li>
+          </ul>
+          <div
+            class="lp-gifts"
+            role="group"
+            aria-label="Characters"
+            data-scene-panel="0"
+          >
+            <button
+              class="lp-gift"
+              type="button"
+              aria-pressed="false"
+              data-gift
+              data-video="assets/clip-0.mp4"
+              data-poster="assets/original.webp"
+              data-alt="Original performance"
+            >
+              <img
+                src="assets/original.webp"
+                alt=""
+                width="40"
+                height="40"
+                loading="lazy"
+              /><span>Original</span></button
+            ><button
+              class="lp-gift"
+              type="button"
+              aria-pressed="true"
+              data-gift
+              data-video="assets/clip-1.mp4"
+              data-poster="assets/anime.webp"
+              data-alt="Performer replaced with an anime character"
+            >
+              <img
+                src="assets/anime-thumb.webp"
+                alt=""
+                width="40"
+                height="40"
+                loading="lazy"
+              /><span>Anime</span></button
+            ><button
+              class="lp-gift"
+              type="button"
+              aria-pressed="false"
+              data-gift
+              data-video="assets/clip-2.mp4"
+              data-poster="assets/mascot.webp"
+              data-alt="Performer replaced with a yellow mascot"
+            >
+              <img
+                src="assets/mascot-thumb.webp"
+                alt=""
+                width="40"
+                height="40"
+                loading="lazy"
+              /><span>Mascot</span></button
+            ><button
+              class="lp-gift"
+              type="button"
+              aria-pressed="false"
+              data-gift
+              data-video="assets/clip-3.mp4"
+              data-poster="assets/new-person.webp"
+              data-alt="Performer replaced with a different person"
+            >
+              <img
+                src="assets/new-person-thumb.webp"
+                alt=""
+                width="40"
+                height="40"
+                loading="lazy"
+              /><span>New Person</span>
+            </button>
+          </div>
           <div class="lp-actions">
             <a
               href="https://platform.xmax.ai/model?mode=CharX"
@@ -209,84 +294,7 @@
             >
           </div>
         </div>
-        <div
-          class="lp-gifts"
-          role="group"
-          aria-label="Characters"
-          data-scene-panel="0"
-        >
-          <button
-            class="lp-gift"
-            type="button"
-            aria-pressed="false"
-            data-gift
-            data-video="assets/clip-0.mp4"
-            data-poster="assets/original.webp"
-            data-alt="Original performance"
-          >
-            <img
-              src="assets/original.webp"
-              alt=""
-              width="40"
-              height="40"
-              loading="lazy"
-            /><span>Original</span></button
-          ><button
-            class="lp-gift"
-            type="button"
-            aria-pressed="true"
-            data-gift
-            data-video="assets/clip-1.mp4"
-            data-poster="assets/anime.webp"
-            data-alt="Performer replaced with an anime character"
-          >
-            <img
-              src="assets/anime-thumb.webp"
-              alt=""
-              width="40"
-              height="40"
-              loading="lazy"
-            /><span>Anime</span></button
-          ><button
-            class="lp-gift"
-            type="button"
-            aria-pressed="false"
-            data-gift
-            data-video="assets/clip-2.mp4"
-            data-poster="assets/mascot.webp"
-            data-alt="Performer replaced with a yellow mascot"
-          >
-            <img
-              src="assets/mascot-thumb.webp"
-              alt=""
-              width="40"
-              height="40"
-              loading="lazy"
-            /><span>Mascot</span></button
-          ><button
-            class="lp-gift"
-            type="button"
-            aria-pressed="false"
-            data-gift
-            data-video="assets/clip-3.mp4"
-            data-poster="assets/new-person.webp"
-            data-alt="Performer replaced with a different person"
-          >
-            <img
-              src="assets/new-person-thumb.webp"
-              alt=""
-              width="40"
-              height="40"
-              loading="lazy"
-            /><span>New Person</span>
-          </button>
-        </div>
       </section>
-      <ul class="lp-live-facts">
-        <li>One photo per character</li>
-        <li>Same performance and timing</li>
-        <li>Works in real time</li>
-      </ul>
       <section class="block" id="examples">
         <div class="lp-module-head">
           <h2>Recast Footage Without a Reshoot</h2>
@@ -301,6 +309,73 @@
         </p>
         <div class="pair">
           <figure>
+            <div class="player compare" data-still data-single>
+              <img
+                class="original cinema"
+                src="assets/cinema.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span
+              ><span class="tag after">Result</span>
+              <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="A New Lead for Your Film — comparison slider"
+              />
+              <button
+                type="button"
+                class="play"
+                aria-label="Play preview"
+              ></button>
+            </div>
+            <figcaption>A New Lead for Your Film</figcaption>
+          </figure>
+          <figure>
+            <div class="player compare" data-still data-single>
+              <img
+                class="original stunt"
+                src="assets/stunt.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span
+              ><span class="tag after">Result</span>
+              <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="A New Outfit for the Same Scene — comparison slider"
+              />
+              <button
+                type="button"
+                class="play"
+                aria-label="Play preview"
+              ></button>
+            </div>
+            <figcaption>A New Outfit for the Same Scene</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="block" id="influencer">
+        <div class="lp-module-head">
+          <h2>Put Your AI Influencer Into Any Video</h2>
+          <a
+            href="https://platform.xmax.ai/model?mode=CharX"
+            class="home-button home-button--primary"
+            >Create Your AI Influencer →</a
+          >
+        </div>
+        <p>One image sets the look. A real performer drives every move.</p>
+        <div class="pair">
+          <figure>
             <div class="player compare" data-player>
               <video
                 class="original"
@@ -310,7 +385,7 @@
                 preload="none"
                 src="assets/clip-4.mp4"
                 poster="assets/actor.webp"
-                aria-label="Original take"
+                aria-label="Original"
               ></video
               ><video
                 class="result"
@@ -320,7 +395,7 @@
                 preload="none"
                 src="assets/clip-5.mp4"
                 poster="assets/lead.webp"
-                aria-label="New lead"
+                aria-label="Result"
               ></video>
               <span class="tag">Original</span
               ><span class="tag after">Result</span>
@@ -330,15 +405,15 @@
                 min="0"
                 max="100"
                 value="50"
-                aria-label="Drag to compare the original and the result"
+                aria-label="One Character in Every Post — comparison slider"
               />
               <button
-                class="play"
                 type="button"
+                class="play"
                 aria-label="Play video"
               ></button>
             </div>
-            <figcaption>A new lead for the same take</figcaption>
+            <figcaption>One Character in Every Post</figcaption>
           </figure>
           <figure>
             <div class="player compare" data-player>
@@ -350,7 +425,7 @@
                 preload="none"
                 src="assets/clip-0.mp4"
                 poster="assets/original.webp"
-                aria-label="Original performance"
+                aria-label="Original"
               ></video
               ><video
                 class="result"
@@ -360,7 +435,7 @@
                 preload="none"
                 src="assets/clip-3.mp4"
                 poster="assets/new-person.webp"
-                aria-label="New presenter"
+                aria-label="Result"
               ></video>
               <span class="tag">Original</span
               ><span class="tag after">Result</span>
@@ -370,66 +445,19 @@
                 min="0"
                 max="100"
                 value="50"
-                aria-label="Drag to compare the original and the result"
+                aria-label="From Streamer to Anime Character — comparison slider"
               />
               <button
-                class="play"
                 type="button"
+                class="play"
                 aria-label="Play video"
               ></button>
             </div>
-            <figcaption>A different host on the same stream</figcaption>
+            <figcaption>From Streamer to Anime Character</figcaption>
           </figure>
         </div>
       </section>
-      <section class="block">
-        <div class="lp-module-head">
-          <h2>Put Your AI Influencer Into Any Video</h2>
-          <a
-            href="https://platform.xmax.ai/model?mode=CharX"
-            class="home-button home-button--primary"
-            >Create Your AI Influencer →</a
-          >
-        </div>
-        <p>One image sets the look. A real performer drives every move.</p>
-        <figure class="duo" data-player>
-          <div class="pair">
-            <div>
-              <video
-                class=""
-                muted
-                playsinline
-                loop
-                preload="none"
-                src="assets/clip-0.mp4"
-                poster="assets/original.webp"
-                aria-label="Original performance"
-              ></video
-              ><span class="tag">Original</span>
-            </div>
-            <div>
-              <video
-                class=""
-                muted
-                playsinline
-                loop
-                preload="none"
-                src="assets/clip-1.mp4"
-                poster="assets/anime.webp"
-                aria-label="Anime character"
-              ></video
-              ><span class="tag">Result</span
-              ><button
-                class="play"
-                type="button"
-                aria-label="Play video"
-              ></button>
-            </div>
-          </div>
-          <figcaption>Streamer to anime character</figcaption>
-        </figure>
-      </section>
-      <section class="block">
+      <section class="block" id="ugc">
         <div class="lp-module-head">
           <h2>One UGC Ad With Many Presenters</h2>
           <a
@@ -441,27 +469,20 @@
         <p>Film once and test a different presenter in every version.</p>
         <div class="pair">
           <figure>
-            <div class="player compare" data-player>
-              <video
-                class="original"
-                muted
-                playsinline
-                loop
-                preload="none"
-                src="assets/clip-0.mp4"
-                poster="assets/original.webp"
-                aria-label="Original performance"
-              ></video
-              ><video
-                class="result"
-                muted
-                playsinline
-                loop
-                preload="none"
-                src="assets/clip-3.mp4"
-                poster="assets/new-person.webp"
-                aria-label="New presenter"
-              ></video>
+            <div class="player compare" data-still>
+              <img
+                class="original skincare"
+                src="assets/skincare.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              /><img
+                class="result presenter"
+                src="assets/presenter.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
               <span class="tag">Original</span
               ><span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
@@ -470,15 +491,175 @@
                 min="0"
                 max="100"
                 value="50"
-                aria-label="Drag to compare the original and the result"
+                aria-label="New Presenters on One Script — comparison slider"
               />
               <button
-                class="play"
                 type="button"
-                aria-label="Play video"
+                class="play"
+                aria-label="Play preview"
               ></button>
             </div>
-            <figcaption>Presenter swap</figcaption>
+            <figcaption>New Presenters on One Script</figcaption>
+          </figure>
+          <figure>
+            <div class="player compare" data-still>
+              <img
+                class="original run-original"
+                src="assets/run-original.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              /><img
+                class="result run-result"
+                src="assets/run-result.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span
+              ><span class="tag after">Result</span>
+              <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="A Different Product in the Same Demo — comparison slider"
+              />
+              <button
+                type="button"
+                class="play"
+                aria-label="Play preview"
+              ></button>
+            </div>
+            <figcaption>A Different Product in the Same Demo</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="block" id="music">
+        <div class="lp-module-head">
+          <h2>Remix a Viral Music Video With Your Own Cast</h2>
+          <a
+            href="https://platform.xmax.ai/model?mode=CharX"
+            class="home-button home-button--primary"
+            >Remix a Music Video →</a
+          >
+        </div>
+        <p>
+          Keep the beat, the choreography and the camera work. Change who
+          performs and what they wear.
+        </p>
+        <div class="pair">
+          <figure>
+            <div class="player compare" data-still>
+              <img
+                class="original music-original"
+                src="assets/music-original.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              /><img
+                class="result music-result"
+                src="assets/music-result.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span
+              ><span class="tag after">Result</span>
+              <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="A Whole New Cast for the Same Song — comparison slider"
+              />
+              <img
+                class="reference"
+                src="assets/cast-reference.webp"
+                loading="lazy"
+                alt="Cast reference"
+              />
+            </div>
+            <figcaption>A Whole New Cast for the Same Song</figcaption>
+          </figure>
+          <figure>
+            <div class="player compare" data-still data-single>
+              <img
+                class="original dance"
+                src="assets/dance.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span
+              ><span class="tag after">Result</span>
+              <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="New Outfits for Every Performer — comparison slider"
+              />
+              <img
+                class="reference"
+                src="assets/cast-reference.webp"
+                loading="lazy"
+                alt="Cast reference"
+              />
+            </div>
+            <figcaption>New Outfits for Every Performer</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="block" id="drama">
+        <div class="lp-module-head">
+          <h2>Recast Short Drama and Film Scenes</h2>
+          <a
+            href="https://platform.xmax.ai/model?mode=CharX"
+            class="home-button home-button--primary"
+            >Recast Your Scene →</a
+          >
+        </div>
+        <p>
+          Every line, glance and cut stays in place. Give each actor a new face
+          or a new outfit.
+        </p>
+        <div class="pair">
+          <figure>
+            <div class="player compare" data-still>
+              <img
+                class="original skincare"
+                src="assets/skincare.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              /><img
+                class="result new-person"
+                src="assets/new-person.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span
+              ><span class="tag after">Result</span>
+              <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="A New Cast for a Dialogue Scene — comparison slider"
+              />
+              <button
+                type="button"
+                class="play"
+                aria-label="Play preview"
+              ></button>
+            </div>
+            <figcaption>A New Cast for a Dialogue Scene</figcaption>
           </figure>
           <figure>
             <div class="player compare" data-player>
@@ -490,7 +671,7 @@
                 preload="none"
                 src="assets/clip-4.mp4"
                 poster="assets/actor.webp"
-                aria-label="Original take"
+                aria-label="Original"
               ></video
               ><video
                 class="result"
@@ -500,7 +681,7 @@
                 preload="none"
                 src="assets/clip-5.mp4"
                 poster="assets/lead.webp"
-                aria-label="New lead"
+                aria-label="Result"
               ></video>
               <span class="tag">Original</span
               ><span class="tag after">Result</span>
@@ -510,120 +691,16 @@
                 min="0"
                 max="100"
                 value="50"
-                aria-label="Drag to compare the original and the result"
+                aria-label="New Outfits Without a Wardrobe Team — comparison slider"
               />
               <button
-                class="play"
                 type="button"
+                class="play"
                 aria-label="Play video"
               ></button>
             </div>
-            <figcaption>Another presenter on a new take</figcaption>
+            <figcaption>New Outfits Without a Wardrobe Team</figcaption>
           </figure>
-        </div>
-      </section>
-      <section class="block">
-        <div class="lp-module-head">
-          <h2>Put Your Brand Mascot on Camera</h2>
-          <a
-            href="https://platform.xmax.ai/model?mode=CharX"
-            class="home-button home-button--primary"
-            >Bring Your Mascot to Life →</a
-          >
-        </div>
-        <p>Swap a person for a mascot, a cartoon or a creature.</p>
-        <figure class="duo" data-player>
-          <div class="pair">
-            <div>
-              <video
-                class=""
-                muted
-                playsinline
-                loop
-                preload="none"
-                src="assets/clip-0.mp4"
-                poster="assets/original.webp"
-                aria-label="Original performance"
-              ></video
-              ><span class="tag">Original</span>
-            </div>
-            <div>
-              <video
-                class=""
-                muted
-                playsinline
-                loop
-                preload="none"
-                src="assets/clip-2.mp4"
-                poster="assets/mascot.webp"
-                aria-label="Yellow mascot"
-              ></video
-              ><span class="tag">Result</span
-              ><button
-                class="play"
-                type="button"
-                aria-label="Play video"
-              ></button>
-            </div>
-          </div>
-          <figcaption>Streamer to yellow mascot</figcaption>
-        </figure>
-      </section>
-      <section class="block">
-        <div class="lp-module-head">
-          <h2>Swap Characters During a Live Stream</h2>
-          <a
-            href="https://xmax.ai/xlive/"
-            class="home-button home-button--primary"
-            >Get XLive →</a
-          >
-        </div>
-        <p>Change characters live and let viewers trigger the swap.</p>
-        <div class="live">
-          <div class="player" data-player>
-            <video
-              class=""
-              muted
-              playsinline
-              loop
-              preload="none"
-              src="assets/clip-6.webm"
-              poster="assets/live.webp"
-              aria-label="Live character switch"
-            ></video
-            ><span class="tag">Recorded in XLive</span
-            ><button
-              class="play"
-              type="button"
-              aria-label="Play video"
-            ></button>
-          </div>
-          <div class="live-options">
-            <h3>Character switch in XLive</h3>
-            <button class="cue" aria-pressed="true">
-              <img src="assets/live.webp" alt="" width="88" height="48" /><span
-                >Original</span
-              ></button
-            ><button class="cue" aria-pressed="false">
-              <img src="assets/anime.webp" alt="" width="88" height="48" /><span
-                >Anime</span
-              ></button
-            ><button class="cue" aria-pressed="false">
-              <img
-                src="assets/mascot.webp"
-                alt=""
-                width="88"
-                height="48"
-              /><span>Mascot</span></button
-            ><button class="cue" aria-pressed="false">
-              <img
-                src="assets/new-person.webp"
-                alt=""
-                width="88"
-                height="48"
-              /><span>New Person</span>
-            </button>
-          </div>
         </div>
       </section>
       <section class="lp-section lp-tinted">
@@ -720,71 +797,6 @@
               </p>
             </li>
           </ul>
-        </div>
-      </section>
-      <section class="lp-section lp-api" aria-labelledby="api-title">
-        <div class="lp-wrap">
-          <div class="lp-api-card">
-            <div class="lp-api-copy">
-              <span class="lp-eyebrow">For Developers</span>
-              <h2 id="api-title">Add Character Swap to Your App</h2>
-              <p>
-                This effect runs on CharX, an Xmax real-time video model. Call
-                it through the Xmax API to replace characters in live video or
-                clips inside your own product.
-              </p>
-              <ul class="lp-proof-points">
-                <li>Real-time video in and out</li>
-                <li>One reference image per character</li>
-                <li>JavaScript SDK for web apps</li>
-              </ul>
-              <div class="lp-api-actions">
-                <a
-                  href="https://platform.xmax.ai/"
-                  class="home-button home-button--primary"
-                  >Get Your API Key →</a
-                >
-              </div>
-            </div>
-            <div class="lp-api-cases">
-              <figure>
-                <video
-                  muted
-                  playsinline
-                  preload="none"
-                  src="assets/clip-5.mp4"
-                  poster="assets/lead.webp"
-                  aria-label="The same take with a different actor"
-                  controls
-                ></video>
-                <figcaption>A new lead for the same take</figcaption>
-              </figure>
-              <figure>
-                <video
-                  muted
-                  playsinline
-                  preload="none"
-                  src="assets/clip-3.mp4"
-                  poster="assets/new-person.webp"
-                  aria-label="Performer replaced with a different person"
-                  controls
-                ></video>
-                <figcaption>A different host on the same stream</figcaption>
-              </figure>
-              <figure>
-                <video
-                  muted
-                  playsinline
-                  preload="none"
-                  src="assets/clip-1.mp4"
-                  poster="assets/anime.webp"
-                  aria-label="Performer replaced with an anime character"
-                  controls
-                ></video>
-                <figcaption>Streamer to anime character</figcaption>
-              </figure>
-            </div>
-          </div>
         </div>
       </section>
       <section class="lp-section lp-faq">
@@ -902,81 +914,6 @@
           </div>
         </div>
       </section>
-      <section class="lp-section lp-related">
-        <div class="lp-wrap">
-          <div class="lp-module-head">
-            <h2>More Real-Time AI Video Effects</h2>
-            <a
-              href="https://platform.xmax.ai/model"
-              class="home-button lp-secondary"
-              >View All Features →</a
-            >
-          </div>
-          <div class="lp-card-grid">
-            <a class="lp-card" href="https://platform.xmax.ai/model"
-              ><img
-                src="assets/motion-control.webp"
-                alt=""
-                width="320"
-                height="180"
-                loading="lazy"
-              />
-              <div>
-                <h3>Motion Control</h3>
-                <span aria-hidden="true">↗</span>
-              </div></a
-            ><a class="lp-card" href="https://platform.xmax.ai/model"
-              ><img
-                src="assets/restyle.webp"
-                alt=""
-                width="320"
-                height="180"
-                loading="lazy"
-              />
-              <div>
-                <h3>Restyle Video</h3>
-                <span aria-hidden="true">↗</span>
-              </div></a
-            ><a class="lp-card" href="https://xmax.ai/xlive/"
-              ><img
-                src="assets/xlive.webp"
-                alt=""
-                width="320"
-                height="180"
-                loading="lazy"
-              />
-              <div>
-                <h3>XLive</h3>
-                <span aria-hidden="true">↗</span>
-              </div></a
-            ><a class="lp-card" href="https://xmax.ai/facenow/"
-              ><img
-                src="assets/facenow.jpeg"
-                alt=""
-                width="320"
-                height="180"
-                loading="lazy"
-              />
-              <div>
-                <h3>FaceNow</h3>
-                <span aria-hidden="true">↗</span>
-              </div></a
-            ><a class="lp-card" href="https://platform.xmax.ai/model"
-              ><img
-                src="assets/background.webp"
-                alt=""
-                width="320"
-                height="180"
-                loading="lazy"
-              />
-              <div>
-                <h3>Replace Video Background</h3>
-                <span aria-hidden="true">↗</span>
-              </div></a
-            >
-          </div>
-        </div>
-      </section>
       <section class="lp-final" id="try-model">
         <div class="lp-wrap">
           <h2>Replace a Character in Your Next Video</h2>
@@ -986,6 +923,71 @@
               class="home-button home-button--primary"
               >Try Xmax Model</a
             >
+          </div>
+        </div>
+      </section>
+      <section class="lp-section lp-api" aria-labelledby="api-title">
+        <div class="lp-wrap">
+          <div class="lp-api-card">
+            <div class="lp-api-copy">
+              <span class="lp-eyebrow">For Developers</span>
+              <h2 id="api-title">Add Character Swap to Your App</h2>
+              <p>
+                This effect runs on CharX, an Xmax real-time video model. Call
+                it through the Xmax API to replace characters in live video or
+                clips inside your own product.
+              </p>
+              <ul class="lp-proof-points">
+                <li>Real-time video in and out</li>
+                <li>One reference image per character</li>
+                <li>JavaScript SDK for web apps</li>
+              </ul>
+              <div class="lp-api-actions">
+                <a
+                  href="https://platform.xmax.ai/"
+                  class="home-button home-button--primary"
+                  >Get Your API Key →</a
+                >
+              </div>
+            </div>
+            <div class="lp-api-cases">
+              <figure>
+                <video
+                  muted
+                  playsinline
+                  preload="none"
+                  src="assets/clip-5.mp4"
+                  poster="assets/lead.webp"
+                  aria-label="The same take with a different actor"
+                  controls
+                ></video>
+                <figcaption>A new lead for the same take</figcaption>
+              </figure>
+              <figure>
+                <video
+                  muted
+                  playsinline
+                  preload="none"
+                  src="assets/clip-3.mp4"
+                  poster="assets/new-person.webp"
+                  aria-label="Performer replaced with a different person"
+                  controls
+                ></video>
+                <figcaption>A different host on the same stream</figcaption>
+              </figure>
+              <figure>
+                <video
+                  muted
+                  playsinline
+                  preload="none"
+                  src="assets/clip-1.mp4"
+                  poster="assets/anime.webp"
+                  aria-label="Performer replaced with an anime character"
+                  controls
+                ></video>
+                <figcaption>Streamer to anime character</figcaption>
+              </figure>
+            </div>
           </div>
         </div>
       </section>
