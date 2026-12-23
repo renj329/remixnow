@@ -192,7 +192,9 @@ summary {
 .hero {
   position: relative;
   isolation: isolate;
-  height: clamp(680px, 51.625vw, 991px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-block: 70px;
   color: var(--paper);
   background: var(--ink);
   display: flex;
@@ -772,7 +774,7 @@ details[open] span {
     background: #0007;
   }
   .hero {
-    height: auto;
+    flex-direction: column;
     padding: clamp(302px, 54vw, 450px) 0 48px;
   }
   .lp-hero-copy {
@@ -799,9 +801,6 @@ details[open] span {
   }
   .hero.show-demo .lp-hero-copy {
     margin-top: 24px;
-  }
-  .hero {
-    flex-direction: column;
   }
   .hero:after {
     display: none;
@@ -985,8 +984,9 @@ details[open] span {
   max-width: none;
   height: auto;
   top: 50%;
-  left: 50%;
-  transform: translate(-50%, -37.82%) scaleX(-1);
+  /* Anchor the face on the right as taller windows crop the sides. */
+  left: 70%;
+  transform: translate(-65.4%, -37.82%) scaleX(-1);
 }
 .show-demo .film-cover {
   opacity: 0;
@@ -1044,9 +1044,6 @@ input[type="range"]::-moz-range-thumb {
   height: 100%;
 }
 @media (max-width: 1350px) and (min-width: 901px) {
-  .hero {
-    min-height: 748px;
-  }
   .film-cover:after {
     content: "";
     position: absolute;
@@ -1063,23 +1060,39 @@ input[type="range"]::-moz-range-thumb {
 }
 @media (max-width: 900px) {
   .film-cover img {
-    width: max(155%, 850px);
-    top: 54px;
-    transform: translate(-66%, -25.3%) scaleX(-1);
+    left: 50%;
+    transform: translate(-65.6%, -37.82%) scaleX(-1);
   }
   .film-cover:after {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(
-      var(--ink) 54px,
-      transparent 105px,
-      transparent clamp(172px, 30vw, 265px),
-      var(--ink) clamp(332px, 59vw, 490px)
+      #050505a8,
+      transparent 16%,
+      transparent 22%,
+      #050505bd 42%,
+      #050505eb
     );
   }
   .lp-hero-copy p {
     max-width: 450px;
+  }
+}
+@media (max-width: 660px) and (max-height: 820px) {
+  .hero {
+    padding-block: max(208px, 32dvh) 24px;
+  }
+  .lp-hero-copy p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-block: 12px;
+  }
+  .lp-live-facts {
+    line-height: 1.25;
+  }
+  .lp-gifts {
+    margin-block: 16px;
   }
 }
 .home-header.fixed {
