@@ -53,15 +53,19 @@ try {
     errors++;
     console.error(...args);
   };
-  // A new page URL alone still reuses a cached stylesheet.
-  const revision = createHash("sha256")
-    .update(readFileSync("docs/style.css"))
-    .digest("hex")
-    .slice(0, 10);
-  const href = await page.getAttribute('link[rel="stylesheet"]', "href");
-  const expected = `style.css?v=${revision}`;
-  if (href !== expected)
-    error("Update the stylesheet URL in docs/index.html to", expected);
+  // A new page URL alone still reuses cached styles and player code.
+  for (const [file, selector, attribute] of [
+    ["style.css", 'link[rel="stylesheet"]', "href"],
+    ["app.js", "script[src]", "src"],
+  ]) {
+    const revision = createHash("sha256")
+      .update(readFileSync(`docs/${file}`))
+      .digest("hex")
+      .slice(0, 10);
+    const expected = `${file}?v=${revision}`;
+    if ((await page.getAttribute(selector, attribute)) !== expected)
+      error("Update the asset URL in docs/index.html to", expected);
+  }
   for (const [name, hex] of Object.entries(design.palette)) {
     if (view.palette[name].toLowerCase() !== hex)
       error(name, hex, view.palette[name]);

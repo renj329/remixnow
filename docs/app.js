@@ -91,8 +91,10 @@ function bindPlayer(root) {
   const [first, second] = clips;
   const control = root.querySelector(".play");
   const range = root.querySelector("input");
+  // Keep the design cover visible until the visitor uses the comparison.
+  const manual = root.dataset.player === "manual";
   let visible = false,
-    enabled = !reduced.matches;
+    enabled = !manual && !reduced.matches;
   function alignClips() {
     if (!second || second.seeking || first.seeking) return;
     const time = first.currentTime;
@@ -141,7 +143,7 @@ function bindPlayer(root) {
     { threshold: 0.18 },
   ).observe(root);
   reduced.addEventListener("change", () => {
-    enabled = !reduced.matches;
+    enabled = !manual && !reduced.matches;
     update();
   });
   if (second) {
@@ -154,8 +156,16 @@ function bindPlayer(root) {
         alignClips();
     });
   }
-  if (range)
+  if (range) {
     range.oninput = () => root.style.setProperty("--split", range.value + "%");
+    if (manual) {
+      range.addEventListener("input", () => {
+        if (reduced.matches || first.played.length || enabled) return;
+        enabled = true;
+        update();
+      }, { once: true });
+    }
+  }
   if (root.classList.contains("demo")) {
     const options = [...document.querySelectorAll("[data-gift]")];
     const hero = root.closest(".hero");
