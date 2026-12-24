@@ -280,21 +280,23 @@ function bindScrollMotion() {
   };
   function renderHero(scroll) {
     // Use scroll position directly so reversing direction restores the same frame.
+    const end = compact.matches ? 0.38 : 0.3;
     const progress =
       reduced.matches || scroll <= 0 || scroll >= heroHeight
         ? 0
-        : Math.min(scroll / heroHeight, 0.5);
+        : Math.min(scroll / heroHeight, end);
     if (progress === lastProgress) return;
     lastProgress = progress;
 
-    const start = compact.matches ? 0.12 : 0.08;
-    const blur = 6 * smooth((progress - start) / (0.48 - start));
+    // Soften the entire carousel from the first scroll, reaching full blur
+    // when the copy fades out. Keep the sibling controls in focus.
+    const blur = (compact.matches ? 12 : 18) * smooth(progress / end);
     cover.style.filter = blur ? `blur(${blur.toFixed(2)}px)` : "";
     // Extend the image by three blur radii at each edge, inside the clipped hero.
     cover.style.scale = blur ? String(1 + (6 * blur) / coverSize) : "";
 
-    // Blur the text earlier than the image, keeping the controls sharp.
-    const fade = smooth((progress - start) / (compact.matches ? 0.26 : 0.22));
+    const start = compact.matches ? 0.12 : 0.08;
+    const fade = smooth((progress - start) / (end - start));
     for (const el of heroText) {
       el.style.opacity = fade ? String(1 - fade) : "";
       el.style.filter =
