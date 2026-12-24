@@ -459,8 +459,9 @@ figcaption {
   padding: 56px;
 }
 .lp-api-copy {
-  position: relative;
-  padding-right: 260px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 32px;
   margin-bottom: 32px;
 }
 .lp-api-copy p {
@@ -474,18 +475,33 @@ figcaption {
   margin-bottom: 40px;
 }
 .lp-api-actions {
-  position: absolute;
-  right: 0;
-  top: 1px;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
 }
-.lp-api-cases video {
+.lp-api-media {
+  position: relative;
+}
+.lp-api-media video {
   width: 100%;
   height: auto;
   aspect-ratio: 16/9;
   border-radius: 16px;
 }
-.lp-api-cases figure {
-  position: relative;
+.lp-api-original {
+  position: absolute;
+  width: 30.66%;
+  aspect-ratio: 16/9;
+  right: 2.53%;
+  bottom: 4.5%;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.lp-api-cases figure:first-child .lp-api-original {
+  width: 27.11%;
+}
+.lp-api-media video[controls] ~ .lp-api-original {
+  display: none;
 }
 .lp-api-cases .play {
   inset: 0 0 auto;
@@ -652,10 +668,9 @@ details[open] span {
     gap: 24px;
   }
   .lp-api-copy {
-    padding: 0;
+    display: block;
   }
   .lp-api-actions {
-    position: static;
     margin-top: 20px;
   }
   .lp-gift {
@@ -817,6 +832,14 @@ details[open] span {
   }
   .lp-api h2 {
     line-height: 1.15;
+  }
+  .lp-api-actions .home-button {
+    font-size: clamp(13px, 4vw, 15px);
+    padding-inline: min(5vw, 22px);
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
   }
   .lp-proof-points {
     margin-bottom: 24px;

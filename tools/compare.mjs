@@ -62,7 +62,39 @@ try {
       apiHeader.getBoundingClientRect().bottom <=
         card.getBoundingClientRect().top &&
       apiHeader.querySelectorAll("h2, p, .lp-api-actions").length === 3;
-    return { palette, sections, examples, carouselReady, headerOutside };
+    const media = [...card.querySelectorAll(".lp-api-media")];
+    const previewsReady = await Promise.all(
+      media.map(async (frame) => {
+        const inset = frame.querySelector(".lp-api-original");
+        const poster = frame.querySelector("video")?.poster;
+        if (!inset || !poster) return false;
+        inset.loading = "eager";
+        const cover = new Image();
+        cover.src = poster;
+        try {
+          await Promise.all([cover.decode(), inset.decode()]);
+        } catch {
+          return false;
+        }
+        const box = frame.getBoundingClientRect();
+        const thumb = inset.getBoundingClientRect();
+        return (
+          thumb.width > 0 &&
+          thumb.left > box.left + box.width / 2 &&
+          thumb.top > box.top + box.height / 2 &&
+          thumb.right <= box.right &&
+          thumb.bottom <= box.bottom
+        );
+      }),
+    );
+    return {
+      palette,
+      sections,
+      examples,
+      carouselReady,
+      headerOutside,
+      previewsReady,
+    };
   }, Object.keys(design.palette));
   let errors = 0;
   const error = (...args) => {
@@ -91,6 +123,8 @@ try {
   if (!view.carouselReady)
     error("Check all four hero images and avatar controls");
   if (!view.headerOutside) error("Developer header must sit above the card");
+  if (view.previewsReady.length !== 3 || !view.previewsReady.every(Boolean))
+    error("Check developer posters and bottom-right original images");
   const pairs = design.sections.filter(
     (s) => s.copy.split("Original Result ‹ ›").length === 3,
   );
