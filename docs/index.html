@@ -35,8 +35,8 @@
     />
 
     <link rel="icon" href="assets/mark.svg" />
-    <link rel="stylesheet" href="style.css?v=3e45878b25" />
-    <script src="app.js?v=ae4c677172" defer></script>
+    <link rel="stylesheet" href="style.css?v=579b577913" />
+    <script src="app.js?v=9cdd67b2ba" defer></script>
   </head>
   <body id="top">
     <a class="lp-skip" href="#main">Skip to Content</a>
@@ -155,7 +155,8 @@
           <a
             href="https://platform.xmax.ai/model?mode=CharX"
             class="home-button home-button--primary"
-            >Try Now</a
+            aria-label="Download RemixNow"
+            ><span>Download<span class="download-brand"> RemixNow</span> ↗</span></a
           >
         </div>
         <div class="home-menu-backdrop" hidden></div>
@@ -165,10 +166,14 @@
       <section class="hero">
         <div class="film-cover" aria-hidden="true">
           <img
+            src="assets/showcase/scene-intro.webp"
+            class="film-intro is-active"
+            fetchpriority="high"
+            alt=""
+          />
+          <img
             id="scene-sunglasses"
             src="assets/showcase/scene-sunglasses.webp"
-            class="is-active"
-            fetchpriority="high"
             alt=""
           />
           <img
@@ -197,7 +202,7 @@
             <button
               class="lp-gift"
               type="button"
-              aria-pressed="true"
+              aria-pressed="false"
               aria-controls="scene-sunglasses"
             >
               <img
@@ -251,7 +256,7 @@
             <a
               href="https://platform.xmax.ai/model?mode=CharX"
               class="home-button home-button--primary"
-              >Try Character Swap ↗</a
+              >Download RemixNow ↗</a
             >
           </div>
         </div>
@@ -321,8 +326,8 @@
               />
               <img
                 class="result"
-                src="assets/showcase/explosion-after.webp"
-                alt="The same man in a blue jacket and cargo pants"
+                src="assets/showcase/explosion-pattern.webp"
+                alt="A man in a patterned jacket and cream trousers carrying a case"
                 loading="lazy"
                 decoding="async"
               />

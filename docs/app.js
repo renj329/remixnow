@@ -91,7 +91,9 @@ function bindCarousel(hero) {
   const scenes = buttons.map((button) =>
     document.getElementById(button.getAttribute("aria-controls")),
   );
-  let current = 0;
+  // The original shot opens the page once, then the four characters loop.
+  let current = -1;
+  let active = hero.querySelector(".film-intro");
   let inView = false;
   let timer;
   let pending = 0;
@@ -117,11 +119,13 @@ function bindCarousel(hero) {
     if (request !== pending) return;
     if (index !== current) {
       // Keep an opaque background under the incoming scene throughout the fade.
-      scenes.forEach((scene, i) => {
-        scene.classList.toggle("is-previous", i === current);
-        scene.classList.toggle("is-active", i === index);
-        buttons[i].setAttribute("aria-pressed", String(i === index));
-      });
+      hero.querySelector(".is-previous")?.classList.remove("is-previous");
+      active.classList.replace("is-active", "is-previous");
+      next.classList.add("is-active");
+      active = next;
+      buttons.forEach((button, i) =>
+        button.setAttribute("aria-pressed", String(i === index)),
+      );
       current = index;
     }
     schedule();

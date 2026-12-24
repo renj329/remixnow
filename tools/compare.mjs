@@ -43,9 +43,11 @@ try {
         section.querySelectorAll(".pair > figure .compare input[type=range]")
           .length,
     );
-    const scenes = [...document.querySelectorAll(".film-cover img")];
+    const intro = document.querySelector(".film-intro.is-active");
+    const scenes = [...document.querySelectorAll(".film-cover img[id]")];
     const buttons = [...document.querySelectorAll(".lp-gift")];
     const carouselReady =
+      intro?.naturalWidth > 0 &&
       scenes.length === 4 &&
       buttons.length === 4 &&
       scenes.every(
@@ -121,7 +123,7 @@ try {
   if (view.sections.length !== design.sections.length)
     error("Section count differs");
   if (!view.carouselReady)
-    error("Check all four hero images and avatar controls");
+    error("Check the opening shot, four hero images and avatar controls");
   if (!view.headerOutside) error("Developer header must sit above the card");
   if (view.previewsReady.length !== 3 || !view.previewsReady.every(Boolean))
     error("Check developer posters and bottom-right original images");

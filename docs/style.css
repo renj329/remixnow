@@ -180,11 +180,6 @@ summary {
   background: var(--ink);
   color: var(--lime);
 }
-.home-header .home-button {
-  min-height: 46px;
-  padding: 10px 23px;
-  font-size: 15px;
-}
 .home-header .home-button:hover,
 .hero .home-button:hover {
   color: var(--ink);
@@ -215,7 +210,6 @@ summary {
 h1 {
   font-size: clamp(46px, 3.9vw, 68px);
   font-weight: 600;
-  letter-spacing: -0.053em;
   line-height: 1.16;
 }
 h1 em {
@@ -228,8 +222,11 @@ h1 em {
   max-width: min(440px, 33vw);
   line-height: 2;
 }
-.hero .home-button {
+.hero .home-button,
+.home-header .home-button {
   min-height: 56px;
+  min-width: 237px;
+  padding-inline: 26px;
 }
 .player {
   position: relative;
@@ -351,6 +348,7 @@ input[type="range"] {
   outline: 3px solid #ffffff80;
   background: var(--white);
 }
+.hero:has(.film-intro.is-active) .lp-gift:first-child img,
 .lp-gift[aria-pressed="true"] img {
   outline: 3px solid var(--lime);
 }
@@ -650,7 +648,17 @@ details[open] span {
     justify-content: space-between;
   }
 }
-@media (max-width: 1000px) {
+@media (max-width: 1120px) {
+  .home-header .home-button {
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 18px;
+    font-size: 15px;
+  }
+  .lp-brand img {
+    width: clamp(132px, 15vw, 152px);
+    height: auto;
+  }
   .lp-header-actions {
     margin-left: 16px;
   }
@@ -659,8 +667,15 @@ details[open] span {
     gap: 12px;
   }
   .home-nav-trigger {
-    padding: 0 6px;
+    padding: 0 4px;
   }
+}
+@media (min-width: 901px) and (max-width: 1120px) {
+  .lp-brand {
+    margin-right: 14px;
+  }
+}
+@media (max-width: 1000px) {
   .lp-hero-copy p {
     max-width: 37vw;
   }
@@ -683,7 +698,6 @@ details[open] span {
   }
   .lp-brand img {
     width: 152px;
-    height: auto;
   }
   .home-menu-toggle {
     display: block;
@@ -734,6 +748,7 @@ details[open] span {
   }
   h1 {
     font-size: clamp(36px, 7.8vw, 54px);
+    letter-spacing: -0.053em;
   }
   .lp-gifts {
     margin: 24px auto;
@@ -861,12 +876,21 @@ details[open] span {
     font-size: 36px;
   }
 }
+@media (max-width: 460px) {
+  .download-brand {
+    display: none;
+  }
+}
 @media (max-width: 375px) {
   .home-header .lp-brand img {
     width: 106px;
   }
   .lp-header-actions {
     gap: 3px;
+  }
+  .home-header .home-button {
+    padding-inline: 9px;
+    font-size: 13px;
   }
   h1 {
     font-size: 32px;
