@@ -118,6 +118,7 @@ summary {
 }
 .home-nav-trigger {
   gap: 8px;
+  white-space: nowrap;
   min-height: 40px;
   padding: 0 10px;
   font-size: 15px;
@@ -240,7 +241,7 @@ h1 em {
   --split: 50%;
 }
 .player video,
-.player > img:not(.reference) {
+.player > img {
   width: 100%;
   height: 100%;
   position: absolute;
@@ -278,14 +279,6 @@ h1 em {
 }
 .player .result {
   clip-path: inset(0 0 0 var(--split));
-}
-/* The presenter variant sits behind the matching cover until the first reveal. */
-.player .presenter {
-  opacity: 0;
-  transition: opacity 0.4s var(--flow);
-}
-.player.exploring .presenter {
-  opacity: 1;
 }
 .seam {
   position: absolute;
@@ -395,52 +388,29 @@ input[type="range"] {
   width: fit-content;
 }
 .lp-gift {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  place-items: center;
   width: 92px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
 }
 .lp-gift img {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  border: 3px solid #ffffff80;
+  outline: 3px solid #ffffff80;
   background: var(--white);
-}
-.lp-gift[aria-pressed="true"],
-.lp-gift:hover {
-  color: var(--lime);
 }
 .lp-gift[aria-pressed="true"] img {
   outline: 3px solid var(--lime);
-  outline-offset: 3px;
-  border-color: var(--white);
 }
-.lp-live-facts {
-  display: flex;
-  flex-wrap: wrap;
-  max-width: min(54vw, 690px);
-  gap: 4px 12px;
-  font-weight: 500;
-}
-.lp-live-facts li,
 .lp-proof-points li {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.lp-live-facts li:before,
 .lp-proof-points li:before {
   content: "✓";
   font-weight: 700;
   font-size: 20px;
-}
-.lp-live-facts li:before {
-  color: var(--lime);
 }
 .block,
 .lp-section,
@@ -566,6 +536,22 @@ figcaption {
   aspect-ratio: 16/9;
   border-radius: 16px;
 }
+.lp-api-cases figure {
+  position: relative;
+}
+.lp-api-cases .play {
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  border-radius: 16px;
+  opacity: 0;
+  transition: opacity 0.18s var(--ease);
+  background: #05050540;
+}
+.lp-api-cases .play:is(:hover, :focus-visible) {
+  opacity: 1;
+}
 .lp-api-cases figcaption {
   margin-top: 12px;
 }
@@ -632,7 +618,7 @@ details[open] span {
 }
 .home-footer-brand p {
   max-width: 252px;
-  margin: 20px 0 28px;
+  margin: 20px 0;
   color: var(--muted);
 }
 .home-footer-columns {
@@ -651,8 +637,19 @@ details[open] span {
   color: var(--muted);
 }
 .home-socials {
-  gap: 16px;
-  font-size: 14px;
+  gap: 10px;
+  padding-bottom: 10px;
+}
+.home-socials a {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--white);
+}
+.home-socials a:hover {
+  background: var(--lime);
 }
 .home-footer a:hover {
   text-decoration: underline;
@@ -729,7 +726,6 @@ details[open] span {
   }
   .lp-gift {
     width: 76px;
-    font-size: 12px;
   }
 }
 @media (max-width: 900px) {
@@ -826,15 +822,6 @@ details[open] span {
     justify-content: space-between;
     width: min(100%, 408px);
   }
-  .lp-live-facts {
-    max-width: none;
-    justify-content: center;
-    gap: 4px 18px;
-    font-size: 14px;
-  }
-  .lp-live-facts li {
-    gap: 6px;
-  }
   .lp-module-head,
   .lp-faq-head {
     flex-direction: column;
@@ -916,11 +903,6 @@ details[open] span {
     width: 48px;
     height: 48px;
   }
-  .lp-live-facts {
-    display: grid;
-    justify-content: center;
-    text-align: left;
-  }
   figcaption {
     margin-top: 12px;
   }
@@ -968,25 +950,19 @@ details[open] span {
     font-size: 32px;
   }
 }
-/* The source still is a four-frame strip. Match the crop of the second frame. */
 .film-cover {
   position: absolute;
   z-index: 1;
   pointer-events: none;
   inset: 0;
   overflow: hidden;
-  container-type: size;
   transition: opacity 0.4s var(--flow);
 }
 .film-cover img {
-  position: absolute;
-  width: max(129.84375cqw, 251.56cqh);
-  max-width: none;
-  height: auto;
-  top: 50%;
-  /* Anchor the face on the right as taller windows crop the sides. */
-  left: 70%;
-  transform: translate(-65.4%, -37.82%) scaleX(-1);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 28%;
 }
 .show-demo .film-cover {
   opacity: 0;
@@ -1016,20 +992,45 @@ details[open] span {
 .close-demo:after {
   transform: rotate(-45deg);
 }
-.player > img.music-original:not(.reference) {
-  width: 135.4%;
-  height: 320.95%;
-  inset: 0.2% auto auto -17.7%;
-  max-width: none;
-}
+/* The reference thumbnail also plays a sweep of the comparison slider. */
 .reference {
-  position: absolute;
   width: 14.46%;
+  height: auto;
   aspect-ratio: 1;
   right: 2.41%;
   bottom: 4.02%;
   border-radius: 16.67%;
-  pointer-events: none;
+  background: white;
+  overflow: hidden;
+}
+.reference img {
+  width: 100%;
+  height: 100%;
+}
+.reference:before {
+  position: absolute;
+  z-index: 1;
+}
+.reference:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #05050580;
+}
+.reference:before,
+.reference:after {
+  opacity: 0;
+  transition: opacity 0.18s var(--ease);
+}
+.reference:is(:hover, :focus-visible, [aria-label^="Pause"]):before,
+.reference:is(:hover, :focus-visible, [aria-label^="Pause"]):after {
+  opacity: 1;
+}
+#drama figure:first-child .compare {
+  border-radius: 16px;
+}
+#drama .compare > img {
+  object-position: left center;
 }
 input[type="range"] {
   appearance: none;
@@ -1050,18 +1051,10 @@ input[type="range"]::-moz-range-thumb {
     inset: 0;
     background: linear-gradient(90deg, #05050566, transparent 70%);
   }
-  .lp-live-facts {
-    font-size: 14px;
-    max-width: 48vw;
-  }
-  .lp-live-facts li {
-    gap: 6px;
-  }
 }
 @media (max-width: 900px) {
   .film-cover img {
-    left: 50%;
-    transform: translate(-65.6%, -37.82%) scaleX(-1);
+    object-position: 86% 50%;
   }
   .film-cover:after {
     content: "";
@@ -1079,6 +1072,11 @@ input[type="range"]::-moz-range-thumb {
     max-width: 450px;
   }
 }
+@media (max-width: 600px) {
+  .film-cover img {
+    object-position: 79% 50%;
+  }
+}
 @media (max-width: 660px) and (max-height: 820px) {
   .hero {
     padding-block: max(208px, 32dvh) 24px;
@@ -1087,9 +1085,6 @@ input[type="range"]::-moz-range-thumb {
     font-size: 14px;
     line-height: 1.5;
     margin-block: 12px;
-  }
-  .lp-live-facts {
-    line-height: 1.25;
   }
   .lp-gifts {
     margin-block: 16px;

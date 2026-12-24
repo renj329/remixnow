@@ -21,7 +21,13 @@ const sections = screen.children.map(section=>{
       if(paint) images[n.id] = {section:section.id,hash:paint.imageHash,mode:paint.scaleMode,transform:paint.imageTransform};
     }
     if(n.type==="TEXT") copy.push(n.characters);
-    if("children" in n) n.children.forEach(visit);
+    if("children" in n){
+      // Freely positioned cards can have a different layer order from their reading order.
+      const children = [...n.children];
+      if(children.length === 2 && children.every(c=>c.name==="Figure") &&
+         Math.abs(children[0].y-children[1].y)<1) children.sort((a,b)=>a.x-b.x);
+      children.forEach(visit);
+    }
     if(n.type==="INSTANCE" && n.name.startsWith("FAQ row")){
       const answer=Object.entries(n.componentProperties).find(([k])=>k.startsWith("Answer#"));
       if(answer) copy.push(answer[1].value);

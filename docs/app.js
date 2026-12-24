@@ -91,10 +91,8 @@ function bindPlayer(root) {
   const [first, second] = clips;
   const control = root.querySelector(".play");
   const range = root.querySelector("input");
-  // Keep the design cover visible until the visitor uses the comparison.
-  const manual = root.dataset.player === "manual";
   let visible = false,
-    enabled = !manual && !reduced.matches;
+    enabled = !reduced.matches;
   function alignClips() {
     if (!second || second.seeking || first.seeking) return;
     const time = first.currentTime;
@@ -143,7 +141,7 @@ function bindPlayer(root) {
     { threshold: 0.18 },
   ).observe(root);
   reduced.addEventListener("change", () => {
-    enabled = !manual && !reduced.matches;
+    enabled = !reduced.matches;
     update();
   });
   if (second) {
@@ -158,13 +156,6 @@ function bindPlayer(root) {
   }
   if (range) {
     range.oninput = () => root.style.setProperty("--split", range.value + "%");
-    if (manual) {
-      range.addEventListener("input", () => {
-        if (reduced.matches || first.played.length || enabled) return;
-        enabled = true;
-        update();
-      }, { once: true });
-    }
   }
   if (root.classList.contains("demo")) {
     const options = [...document.querySelectorAll("[data-gift]")];
@@ -220,52 +211,38 @@ document.querySelectorAll("[data-player]").forEach(bindPlayer);
 function bindPreview(frame) {
   const slider = frame.querySelector("input");
   const play = frame.querySelector(".play");
-  let animation;
+  let raf;
+  function syncSplit() {
+    frame.style.setProperty("--split", slider.value + "%");
+  }
   function stop() {
-    animation?.cancel();
-    animation = undefined;
-    play?.setAttribute("aria-label", "Play preview");
+    cancelAnimationFrame(raf);
+    raf = undefined;
+    play.setAttribute("aria-label", "Play preview");
   }
   slider.addEventListener("input", () => {
     stop();
-    frame.classList.add("exploring");
-    frame.style.setProperty("--split", slider.value + "%");
+    syncSplit();
   });
-  if (!play) return;
   play.onclick = () => {
-    if (animation) {
+    if (raf !== undefined) {
       stop();
       return;
     }
     play.setAttribute("aria-label", "Pause preview");
-    frame.classList.add("exploring");
-    if (frame.hasAttribute("data-single")) {
-      animation = frame
-        .querySelector(".original")
-        .animate([{ transform: "scale(1)" }, { transform: "scale(1.1)" }], {
-          duration: 5000,
-          direction: "alternate",
-          iterations: 2,
-          easing: "ease-in-out",
-        });
-      animation.onfinish = stop;
-    } else {
-      const start = Number(slider.value);
-      const steps = [start, 8, 92, start];
-      const started = performance.now();
-      let raf;
-      const tick = (now) => {
-        const t = Math.min(3, (now - started) / 1600),
-          i = Math.min(2, Math.floor(t));
-        const x = (1 - Math.cos(Math.PI * (t - i))) / 2;
-        slider.value = steps[i] + (steps[i + 1] - steps[i]) * x;
-        frame.style.setProperty("--split", slider.value + "%");
-        if (t < 3) raf = requestAnimationFrame(tick);
-        else stop();
-      };
-      animation = { cancel: () => cancelAnimationFrame(raf) };
-      raf = requestAnimationFrame(tick);
-    }
+    const start = Number(slider.value);
+    const steps = [start, 8, 92, start];
+    const started = performance.now();
+    const tick = (now) => {
+      const t = Math.min(3, Math.max(0, now - started) / 1600);
+      const i = Math.min(2, Math.floor(t));
+      const x = (1 - Math.cos(Math.PI * (t - i))) / 2;
+      slider.value = steps[i] + (steps[i + 1] - steps[i]) * x;
+      syncSplit();
+      if (t < 3) raf = requestAnimationFrame(tick);
+      else stop();
+    };
+    raf = requestAnimationFrame(tick);
   };
   reduced.addEventListener("change", stop);
   new IntersectionObserver(([entry]) => {
@@ -273,6 +250,24 @@ function bindPreview(frame) {
   }).observe(frame);
 }
 document.querySelectorAll("[data-still]").forEach(bindPreview);
+
+// Preserve the full poster until playback, then hand off to native controls.
+document.querySelectorAll(".lp-api-cases video").forEach((video) => {
+  const play = document.createElement("button");
+  play.type = "button";
+  play.className = "play";
+  play.setAttribute("aria-label", "Play " + video.getAttribute("aria-label"));
+  play.onclick = () => {
+    video.controls = true;
+    play.remove();
+    video.focus({ preventScroll: true });
+    video.play().catch(() => {
+      // Leave native controls available for a retry.
+    });
+  };
+  video.controls = false;
+  video.after(play);
+});
 
 function bindAnswer(details) {
   const summary = details.querySelector("summary");

@@ -35,8 +35,8 @@
     />
 
     <link rel="icon" href="assets/mark.svg" />
-    <link rel="stylesheet" href="style.css?v=a0574a102a" />
-    <script src="app.js?v=0a2d6a8b58" defer></script>
+    <link rel="stylesheet" href="style.css?v=beb8bcbd5e" />
+    <script src="app.js?v=614d926dac" defer></script>
   </head>
   <body id="top">
     <a class="lp-skip" href="#main">Skip to Content</a>
@@ -79,7 +79,7 @@
               aria-controls="lp-menu-products"
               aria-expanded="false"
             >
-              Products<img
+              Related Products<img
                 src="assets/chevron.svg"
                 alt=""
                 width="16"
@@ -201,7 +201,11 @@
           ><button class="play" type="button" aria-label="Play video"></button>
         </div>
         <div class="film-cover" aria-hidden="true">
-          <img src="assets/hero-film.png" fetchpriority="high" alt="" />
+          <img
+            src="assets/showcase/hero-city.webp"
+            fetchpriority="high"
+            alt=""
+          />
         </div>
         <div class="lp-hero-copy">
           <h1>Replace Characters<br /><em>in Any Video</em></h1>
@@ -209,11 +213,6 @@
             Upload a photo of the new character and swap anyone in your video.
             The original moves and expressions stay exactly the same.
           </p>
-          <ul class="lp-live-facts">
-            <li>One photo per character</li>
-            <li>Same performance and timing</li>
-            <li>Works in real time</li>
-          </ul>
           <div
             class="lp-gifts"
             role="group"
@@ -230,13 +229,13 @@
               data-alt="Original performance"
             >
               <img
-                src="assets/original.webp"
-                alt=""
-                width="40"
-                height="40"
-                loading="lazy"
-              /><span>Original</span></button
-            ><button
+                src="assets/showcase/character-sunglasses.webp"
+                alt="Original"
+                width="72"
+                height="72"
+              />
+            </button>
+            <button
               class="lp-gift"
               type="button"
               aria-pressed="true"
@@ -246,13 +245,13 @@
               data-alt="Performer replaced with an anime character"
             >
               <img
-                src="assets/anime-thumb.webp"
-                alt=""
-                width="40"
-                height="40"
-                loading="lazy"
-              /><span>Anime</span></button
-            ><button
+                src="assets/showcase/character-blonde.webp"
+                alt="Anime"
+                width="72"
+                height="72"
+              />
+            </button>
+            <button
               class="lp-gift"
               type="button"
               aria-pressed="false"
@@ -262,13 +261,13 @@
               data-alt="Performer replaced with a yellow mascot"
             >
               <img
-                src="assets/mascot-thumb.webp"
-                alt=""
-                width="40"
-                height="40"
-                loading="lazy"
-              /><span>Mascot</span></button
-            ><button
+                src="assets/showcase/character-puppet.webp"
+                alt="Mascot"
+                width="72"
+                height="72"
+              />
+            </button>
+            <button
               class="lp-gift"
               type="button"
               aria-pressed="false"
@@ -278,12 +277,11 @@
               data-alt="Performer replaced with a different person"
             >
               <img
-                src="assets/new-person-thumb.webp"
-                alt=""
-                width="40"
-                height="40"
-                loading="lazy"
-              /><span>New Person</span>
+                src="assets/showcase/character-braids.webp"
+                alt="New Person"
+                width="72"
+                height="72"
+              />
             </button>
           </div>
           <div class="lp-actions">
@@ -309,16 +307,23 @@
         </p>
         <div class="pair">
           <figure>
-            <div class="player compare" data-still data-single>
+            <div class="player compare" data-still>
               <img
-                class="original cinema"
-                src="assets/cinema.webp"
-                alt=""
+                class="original"
+                src="assets/showcase/race-before.webp"
+                alt="A vintage race car driver"
                 loading="lazy"
                 decoding="async"
               />
-              <span class="tag">Original</span
-              ><span class="tag after">Result</span>
+              <img
+                class="result"
+                src="assets/showcase/race-after.webp"
+                alt="A woman with braids behind the wheel"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span>
+              <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
               <input
                 type="range"
@@ -329,23 +334,37 @@
               />
               <button
                 type="button"
-                class="play"
+                class="play reference"
                 aria-label="Play preview"
-              ></button>
+              >
+                <img
+                  src="assets/showcase/race-ref.webp"
+                  alt="Braided hair portrait reference"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
             </div>
             <figcaption>A New Lead for Your Film</figcaption>
           </figure>
           <figure>
-            <div class="player compare" data-still data-single>
+            <div class="player compare" data-still>
               <img
-                class="original stunt"
-                src="assets/stunt.webp"
-                alt=""
+                class="original"
+                src="assets/showcase/explosion-before.webp"
+                alt="A man walking away from an explosion"
                 loading="lazy"
                 decoding="async"
               />
-              <span class="tag">Original</span
-              ><span class="tag after">Result</span>
+              <img
+                class="result"
+                src="assets/showcase/explosion-after.webp"
+                alt="The same man in a blue jacket and cargo pants"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span>
+              <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
               <input
                 type="range"
@@ -356,9 +375,16 @@
               />
               <button
                 type="button"
-                class="play"
+                class="play reference"
                 aria-label="Play preview"
-              ></button>
+              >
+                <img
+                  src="assets/showcase/explosion-ref.webp"
+                  alt="Blue jacket and cargo pants reference"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
             </div>
             <figcaption>A New Outfit for the Same Scene</figcaption>
           </figure>
@@ -376,29 +402,23 @@
         <p>One image sets the look. A real performer drives every move.</p>
         <div class="pair">
           <figure>
-            <div class="player compare" data-player="manual">
-              <video
+            <div class="player compare" data-still>
+              <img
                 class="original"
-                muted
-                playsinline
-                loop
-                preload="none"
-                src="assets/clip-4.mp4"
-                poster="assets/influencer-dance.webp"
-                aria-label="Original"
-              ></video
-              ><video
+                src="assets/showcase/hillside-before.webp"
+                alt="Dancers on a hillside"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
                 class="result"
-                muted
-                playsinline
-                loop
-                preload="none"
-                src="assets/clip-5.mp4"
-                poster="assets/influencer-dance.webp"
-                aria-label="Result"
-              ></video>
-              <span class="tag">Original</span
-              ><span class="tag after">Result</span>
+                src="assets/showcase/hillside-after.webp"
+                alt="Dancers in pink rooster costumes"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span>
+              <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
               <input
                 type="range"
@@ -409,36 +429,37 @@
               />
               <button
                 type="button"
-                class="play"
-                aria-label="Play video"
-              ></button>
+                class="play reference"
+                aria-label="Play preview"
+              >
+                <img
+                  src="assets/showcase/hillside-ref.webp"
+                  alt="Pink rooster character reference"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
             </div>
             <figcaption>One Character in Every Post</figcaption>
           </figure>
           <figure>
-            <div class="player compare" data-player="manual">
-              <video
+            <div class="player compare" data-still>
+              <img
                 class="original"
-                muted
-                playsinline
-                loop
-                preload="none"
-                src="assets/clip-0.mp4"
-                poster="assets/influencer-dance.webp"
-                aria-label="Original"
-              ></video
-              ><video
+                src="assets/showcase/studio-before.webp"
+                alt="A dancer in a red jacket"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
                 class="result"
-                muted
-                playsinline
-                loop
-                preload="none"
-                src="assets/clip-3.mp4"
-                poster="assets/influencer-dance.webp"
-                aria-label="Result"
-              ></video>
-              <span class="tag">Original</span
-              ><span class="tag after">Result</span>
+                src="assets/showcase/studio-after.webp"
+                alt="The dancer in a floral costume"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span>
+              <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
               <input
                 type="range"
@@ -449,9 +470,16 @@
               />
               <button
                 type="button"
-                class="play"
-                aria-label="Play video"
-              ></button>
+                class="play reference"
+                aria-label="Play preview"
+              >
+                <img
+                  src="assets/showcase/studio-ref.webp"
+                  alt="Pink floral outfit reference"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
             </div>
             <figcaption>From Streamer to Anime Character</figcaption>
           </figure>
@@ -471,20 +499,21 @@
           <figure>
             <div class="player compare" data-still>
               <img
-                class="original skincare"
-                src="assets/skincare.webp"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              /><img
-                class="result presenter"
-                src="assets/presenter.webp"
-                alt=""
+                class="original"
+                src="assets/showcase/serum-before.webp"
+                alt="A presenter applying serum"
                 loading="lazy"
                 decoding="async"
               />
-              <span class="tag">Original</span
-              ><span class="tag after">Result</span>
+              <img
+                class="result"
+                src="assets/showcase/serum-after.webp"
+                alt="A blonde presenter demonstrating the same serum"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span>
+              <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
               <input
                 type="range"
@@ -495,29 +524,37 @@
               />
               <button
                 type="button"
-                class="play"
+                class="play reference"
                 aria-label="Play preview"
-              ></button>
+              >
+                <img
+                  src="assets/showcase/serum-ref.webp"
+                  alt="Blonde presenter reference"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
             </div>
             <figcaption>New Presenters on One Script</figcaption>
           </figure>
           <figure>
             <div class="player compare" data-still>
               <img
-                class="original run-original"
-                src="assets/run-original.webp"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              /><img
-                class="result run-result"
-                src="assets/run-result.webp"
-                alt=""
+                class="original"
+                src="assets/showcase/sprint-before.webp"
+                alt="A runner in white and orange"
                 loading="lazy"
                 decoding="async"
               />
-              <span class="tag">Original</span
-              ><span class="tag after">Result</span>
+              <img
+                class="result"
+                src="assets/showcase/sprint-after.webp"
+                alt="The runner in green activewear"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span>
+              <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
               <input
                 type="range"
@@ -528,9 +565,16 @@
               />
               <button
                 type="button"
-                class="play"
+                class="play reference"
                 aria-label="Play preview"
-              ></button>
+              >
+                <img
+                  src="assets/showcase/sprint-ref.webp"
+                  alt="Green activewear reference"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
             </div>
             <figcaption>A Different Product in the Same Demo</figcaption>
           </figure>
@@ -553,20 +597,21 @@
           <figure>
             <div class="player compare" data-still>
               <img
-                class="original music-original"
-                src="assets/music-original.webp"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              /><img
-                class="result music-result"
-                src="assets/music-result.webp"
-                alt=""
+                class="original"
+                src="assets/showcase/singer-before.webp"
+                alt="A singer in front of a fire"
                 loading="lazy"
                 decoding="async"
               />
-              <span class="tag">Original</span
-              ><span class="tag after">Result</span>
+              <img
+                class="result"
+                src="assets/showcase/singer-after.webp"
+                alt="The singer in an orange sweater and heart-shaped glasses"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span>
+              <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
               <input
                 type="range"
@@ -575,26 +620,39 @@
                 value="50"
                 aria-label="A Whole New Cast for the Same Song — comparison slider"
               />
-              <img
-                class="reference"
-                src="assets/cast-reference.webp"
-                loading="lazy"
-                alt="Cast reference"
-              />
+              <button
+                type="button"
+                class="play reference"
+                aria-label="Play preview"
+              >
+                <img
+                  src="assets/showcase/singer-ref.webp"
+                  alt="Singer with orange glasses reference"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
             </div>
             <figcaption>A Whole New Cast for the Same Song</figcaption>
           </figure>
           <figure>
-            <div class="player compare" data-still data-single>
+            <div class="player compare" data-still>
               <img
-                class="original dance"
-                src="assets/dance.webp"
-                alt=""
+                class="original"
+                src="assets/showcase/stage-before.webp"
+                alt="A performer in a silver dress"
                 loading="lazy"
                 decoding="async"
               />
-              <span class="tag">Original</span
-              ><span class="tag after">Result</span>
+              <img
+                class="result"
+                src="assets/showcase/stage-after.webp"
+                alt="The performer in a red stage suit"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span>
+              <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
               <input
                 type="range"
@@ -603,12 +661,18 @@
                 value="50"
                 aria-label="New Outfits for Every Performer — comparison slider"
               />
-              <img
-                class="reference"
-                src="assets/cast-reference.webp"
-                loading="lazy"
-                alt="Cast reference"
-              />
+              <button
+                type="button"
+                class="play reference"
+                aria-label="Play preview"
+              >
+                <img
+                  src="assets/showcase/stage-ref.webp"
+                  alt="Red stage suit reference"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
             </div>
             <figcaption>New Outfits for Every Performer</figcaption>
           </figure>
@@ -629,16 +693,23 @@
         </p>
         <div class="pair">
           <figure>
-            <div class="player compare" data-still data-single>
+            <div class="player compare" data-still>
               <img
                 class="original"
-                src="assets/drama-hallway.webp"
-                alt="Two students talking in a school hallway"
+                src="assets/showcase/duo-before.webp"
+                alt="Two actors talking"
                 loading="lazy"
                 decoding="async"
               />
-              <span class="tag">Original</span
-              ><span class="tag after">Result</span>
+              <img
+                class="result"
+                src="assets/showcase/duo-after.webp"
+                alt="The same dialogue with two costumed characters"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span>
+              <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
               <input
                 type="range"
@@ -649,36 +720,37 @@
               />
               <button
                 type="button"
-                class="play"
+                class="play reference"
                 aria-label="Play preview"
-              ></button>
+              >
+                <img
+                  src="assets/showcase/duo-ref.webp"
+                  alt="Costumed characters reference"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
             </div>
             <figcaption>A New Cast for a Dialogue Scene</figcaption>
           </figure>
           <figure>
-            <div class="player compare" data-player="manual">
-              <video
+            <div class="player compare" data-still>
+              <img
                 class="original"
-                muted
-                playsinline
-                loop
-                preload="none"
-                src="assets/clip-4.mp4"
-                poster="assets/drama-party.webp"
-                aria-label="Original"
-              ></video
-              ><video
+                src="assets/showcase/hall-before.webp"
+                alt="A student in a school hallway"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
                 class="result"
-                muted
-                playsinline
-                loop
-                preload="none"
-                src="assets/clip-5.mp4"
-                poster="assets/drama-party.webp"
-                aria-label="Result"
-              ></video>
-              <span class="tag">Original</span
-              ><span class="tag after">Result</span>
+                src="assets/showcase/hall-after.webp"
+                alt="The student in a gold dress"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="tag">Original</span>
+              <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
               <input
                 type="range"
@@ -689,9 +761,16 @@
               />
               <button
                 type="button"
-                class="play"
-                aria-label="Play video"
-              ></button>
+                class="play reference"
+                aria-label="Play preview"
+              >
+                <img
+                  src="assets/showcase/hall-ref.webp"
+                  alt="Gold dress reference"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
             </div>
             <figcaption>New Outfits Without a Wardrobe Team</figcaption>
           </figure>
@@ -951,7 +1030,7 @@
                   playsinline
                   preload="none"
                   src="assets/clip-5.mp4"
-                  poster="assets/lead.webp"
+                  poster="assets/showcase/api-lead.webp"
                   aria-label="The same take with a different actor"
                   controls
                 ></video>
@@ -1004,26 +1083,42 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="X"
-                >X</a
+                ><img
+                  width="20"
+                  height="20"
+                  src="assets/social-x.svg"
+                  alt="" /></a
               ><a
                 href="https://www.youtube.com/@XmaxAIOffical"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube"
-                >YouTube</a
+                ><img
+                  width="20"
+                  height="20"
+                  src="assets/social-youtube.svg"
+                  alt="" /></a
               ><a
                 href="https://www.instagram.com/xmaxaiofficial?gwpx=MXJ2ajJpc2FqdGtkdQ%3D%3D&amp;utm_source=qr"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                >Instagram</a
+                ><img
+                  width="20"
+                  height="20"
+                  src="assets/social-instagram.svg"
+                  alt="" /></a
               ><a
                 href="https://www.tiktok.com/@xmax.ai?_r=1&amp;_t=ZS-9BdHnUnxFVI"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="TikTok"
-                >TikTok</a
-              >
+                ><img
+                  width="20"
+                  height="20"
+                  src="assets/social-tiktok.svg"
+                  alt=""
+              /></a>
             </nav>
           </div>
           <div class="home-footer-columns">
@@ -1037,10 +1132,6 @@
               <h2>Platform</h2>
               <a href="https://platform.xmax.ai/">API Platform</a
               ><a href="https://arena.xmax.ai/">StreamArena</a>
-            </section>
-            <section>
-              <h2>Resources</h2>
-              <a href="#examples">Features</a>
             </section>
             <section>
               <h2>Company</h2>

@@ -1,0 +1,10 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#bounds)">
+<path d="M3 3.84375H6.99L10.7 8.66743L14.942 3.84375H16.496L11.428 9.61165L17 16.8438H13.01L9.048 11.7122L4.54 16.8438H3L8.32 10.768L3 3.84375ZM5.324 4.9727L13.591 15.7148H14.676L6.416 4.9727H5.324Z" fill-rule="evenodd" clip-rule="evenodd" fill="black"/>
+</g>
+<defs>
+<clipPath id="bounds">
+<rect width="20" height="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>
