@@ -12,6 +12,7 @@ for(const v of await figma.variables.getLocalVariablesAsync("COLOR")){
   palette[v.name.split("/").pop()]="#"+[value.r,value.g,value.b].map(c=>Math.round(c*255).toString(16).padStart(2,"0")).join("");
 }
 const images = {};
+const dropdowns = {};
 // Keep visual changes that don't affect section height, text or image hashes.
 function background(n){
   const fill=Array.isArray(n.fills) && n.fills.filter(p=>p.visible!==false && p.opacity!==0).pop();
@@ -26,6 +27,15 @@ const sections = screen.children.map(section=>{
     return [x,y,n.width,n.height,n.cornerRadius].map(Math.round);
   }
   function visit(n){
+    // Read collapsed prototype menus separately from the visible header copy.
+    if(n.type==="FRAME" && n.name.startsWith("Dropdown / ")){
+      const trigger=n.parent.findOne(c=>c.type==="TEXT");
+      if(trigger) dropdowns[trigger.characters]={
+        text:n.findAll(c=>c.type==="TEXT").map(c=>c.characters).join(" "),
+        left:n.x, gap:n.y-n.parent.height, width:n.width, height:n.height,
+      };
+      return;
+    }
     if(!n.visible) return;
     if(n.name.startsWith("Primary button ·") || (n.name==="Link" && n.children?.some(c=>c.type==="TEXT" && c.visible))){
       const icon=n.children.find(c=>c.visible && c.type!=="TEXT");
@@ -58,4 +68,4 @@ const sections = screen.children.map(section=>{
   style.players.sort((a,b)=>a[0]-b[0]);
   return {id:section.id,name:section.name,y:section.y,height:section.height,copy:copy.join(" "),style};
 });
-return {width:screen.width,palette,sections,images};
+return {width:screen.width,palette,sections,images,dropdowns};

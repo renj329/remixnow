@@ -149,10 +149,6 @@ summary {
 .home-product-dropdown a:hover {
   background: var(--lime);
 }
-.lp-language-menu .home-product-dropdown {
-  left: auto;
-  right: 0;
-}
 .lp-language-short,
 .home-menu-toggle {
   display: none;

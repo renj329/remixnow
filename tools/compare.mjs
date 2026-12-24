@@ -224,6 +224,28 @@ try {
       );
     }
   }
+  for (const [label, menu] of Object.entries(design.dropdowns || {})) {
+    const trigger = page
+      .locator(".home-nav-trigger")
+      .filter({ hasText: label });
+    await trigger.click();
+    const panel = page.locator(
+      "#" + (await trigger.getAttribute("aria-controls")),
+    );
+    const anchor = await trigger.boundingBox();
+    const box = await panel.boundingBox();
+    if (!box || normalize(await panel.innerText()) !== normalize(menu.text))
+      error(label, "dropdown content", menu.text);
+    if (
+      box &&
+      (Math.abs(box.x - anchor.x - menu.left) > 1 ||
+        Math.abs(box.y - anchor.y - anchor.height - menu.gap) > 1 ||
+        Math.abs(box.width - menu.width) > 1 ||
+        Math.abs(box.height - menu.height) > 1)
+    )
+      error(label, "dropdown position or size", menu, box);
+    await page.keyboard.press("Escape");
+  }
   // Check the tall Safari window where a cached 991px hero left a 77px gap.
   await page.setViewportSize({ width: 2240, height: 1068 });
   const gap = await page
