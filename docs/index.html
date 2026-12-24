@@ -35,8 +35,8 @@
     />
 
     <link rel="icon" href="assets/mark.svg" />
-    <link rel="stylesheet" href="style.css?v=beb8bcbd5e" />
-    <script src="app.js?v=614d926dac" defer></script>
+    <link rel="stylesheet" href="style.css?v=94a2e27c5e" />
+    <script src="app.js?v=ae4c677172" defer></script>
   </head>
   <body id="top">
     <a class="lp-skip" href="#main">Skip to Content</a>
@@ -163,47 +163,27 @@
     </header>
     <main id="main" tabindex="-1">
       <section class="hero">
-        <div class="player demo" data-player hidden>
-          <video
-            class="original"
-            muted
-            playsinline
-            loop
-            preload="none"
-            src="assets/clip-0.mp4"
-            poster="assets/original.webp"
-            aria-label="Original performance"
-          ></video
-          ><video
-            class="result"
-            muted
-            playsinline
-            loop
-            preload="none"
-            src="assets/clip-1.mp4"
-            poster="assets/anime.webp"
-            aria-label="Anime character"
-          ></video>
-
-          <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value="50"
-            aria-label="Drag to compare the original and the result"
-          />
-          <button
-            type="button"
-            class="close-demo"
-            aria-label="Close character demo"
-          ></button
-          ><button class="play" type="button" aria-label="Play video"></button>
-        </div>
         <div class="film-cover" aria-hidden="true">
           <img
-            src="assets/showcase/hero-city.webp"
+            id="scene-sunglasses"
+            src="assets/showcase/scene-sunglasses.webp"
+            class="is-active"
             fetchpriority="high"
+            alt=""
+          />
+          <img
+            id="scene-blonde"
+            src="assets/showcase/scene-blonde.webp"
+            alt=""
+          />
+          <img
+            id="scene-puppet"
+            src="assets/showcase/scene-puppet.webp"
+            alt=""
+          />
+          <img
+            id="scene-braids"
+            src="assets/showcase/scene-braids.webp"
             alt=""
           />
         </div>
@@ -213,40 +193,29 @@
             Upload a photo of the new character and swap anyone in your video.
             The original moves and expressions stay exactly the same.
           </p>
-          <div
-            class="lp-gifts"
-            role="group"
-            aria-label="Characters"
-            data-scene-panel="0"
-          >
-            <button
-              class="lp-gift"
-              type="button"
-              aria-pressed="false"
-              data-gift
-              data-video="assets/clip-0.mp4"
-              data-poster="assets/original.webp"
-              data-alt="Original performance"
-            >
-              <img
-                src="assets/showcase/character-sunglasses.webp"
-                alt="Original"
-                width="72"
-                height="72"
-              />
-            </button>
+          <div class="lp-gifts" role="group" aria-label="Characters">
             <button
               class="lp-gift"
               type="button"
               aria-pressed="true"
-              data-gift
-              data-video="assets/clip-1.mp4"
-              data-poster="assets/anime.webp"
-              data-alt="Performer replaced with an anime character"
+              aria-controls="scene-sunglasses"
+            >
+              <img
+                src="assets/showcase/character-sunglasses.webp"
+                alt="Pink sunglasses"
+                width="72"
+                height="72"
+              />
+            </button>
+            <button
+              class="lp-gift"
+              type="button"
+              aria-pressed="false"
+              aria-controls="scene-blonde"
             >
               <img
                 src="assets/showcase/character-blonde.webp"
-                alt="Anime"
+                alt="Blonde curls"
                 width="72"
                 height="72"
               />
@@ -255,14 +224,11 @@
               class="lp-gift"
               type="button"
               aria-pressed="false"
-              data-gift
-              data-video="assets/clip-2.mp4"
-              data-poster="assets/mascot.webp"
-              data-alt="Performer replaced with a yellow mascot"
+              aria-controls="scene-puppet"
             >
               <img
                 src="assets/showcase/character-puppet.webp"
-                alt="Mascot"
+                alt="Purple puppet"
                 width="72"
                 height="72"
               />
@@ -271,14 +237,11 @@
               class="lp-gift"
               type="button"
               aria-pressed="false"
-              data-gift
-              data-video="assets/clip-3.mp4"
-              data-poster="assets/new-person.webp"
-              data-alt="Performer replaced with a different person"
+              aria-controls="scene-braids"
             >
               <img
                 src="assets/showcase/character-braids.webp"
-                alt="New Person"
+                alt="Jeweled headdress"
                 width="72"
                 height="72"
               />
@@ -1001,28 +964,27 @@
       </section>
       <section class="lp-section lp-api" aria-labelledby="api-title">
         <div class="lp-wrap">
-          <div class="lp-api-card">
-            <div class="lp-api-copy">
-              <span class="lp-eyebrow">For Developers</span>
-              <h2 id="api-title">Add Character Swap to Your App</h2>
-              <p>
-                This effect runs on CharX, an Xmax real-time video model. Call
-                it through the Xmax API to replace characters in live video or
-                clips inside your own product.
-              </p>
-              <ul class="lp-proof-points">
-                <li>Real-time video in and out</li>
-                <li>One reference image per character</li>
-                <li>JavaScript SDK for web apps</li>
-              </ul>
-              <div class="lp-api-actions">
-                <a
-                  href="https://platform.xmax.ai/"
-                  class="home-button home-button--primary"
-                  >Get Your API Key →</a
-                >
-              </div>
+          <div class="lp-api-copy">
+            <h2 id="api-title">Add Character Swap to Your App</h2>
+            <p>
+              This effect runs on CharX, an Xmax real-time video model. Call it
+              through the Xmax API to replace characters in live video or clips
+              inside your own product.
+            </p>
+            <div class="lp-api-actions">
+              <a
+                href="https://platform.xmax.ai/"
+                class="home-button home-button--primary"
+                >Get Your API Key →</a
+              >
             </div>
+          </div>
+          <div class="lp-api-card">
+            <ul class="lp-proof-points">
+              <li>Real-time video in and out</li>
+              <li>One reference image per character</li>
+              <li>JavaScript SDK for web apps</li>
+            </ul>
             <div class="lp-api-cases">
               <figure>
                 <video
@@ -1030,7 +992,7 @@
                   playsinline
                   preload="none"
                   src="assets/clip-5.mp4"
-                  poster="assets/showcase/api-lead.webp"
+                  poster="assets/showcase/api-chair.webp"
                   aria-label="The same take with a different actor"
                   controls
                 ></video>
@@ -1042,7 +1004,7 @@
                   playsinline
                   preload="none"
                   src="assets/clip-3.mp4"
-                  poster="assets/new-person.webp"
+                  poster="assets/showcase/api-space.webp"
                   aria-label="Performer replaced with a different person"
                   controls
                 ></video>
@@ -1054,7 +1016,7 @@
                   playsinline
                   preload="none"
                   src="assets/clip-1.mp4"
-                  poster="assets/anime.webp"
+                  poster="assets/showcase/api-red.webp"
                   aria-label="Performer replaced with an anime character"
                   controls
                 ></video>

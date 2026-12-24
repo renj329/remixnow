@@ -86,126 +86,62 @@ function bindNavigation() {
 
 bindNavigation();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-function bindPlayer(root) {
-  const clips = [...root.querySelectorAll("video")];
-  const [first, second] = clips;
-  const control = root.querySelector(".play");
-  const range = root.querySelector("input");
-  let visible = false,
-    enabled = !reduced.matches;
-  function alignClips() {
-    if (!second || second.seeking || first.seeking) return;
-    const time = first.currentTime;
-    if (Math.abs(second.currentTime - time) < 0.1) return;
-    // Seeking into unbuffered media can restart a slow range request every frame.
-    for (let i = 0; i < second.buffered.length; i++) {
-      if (second.buffered.start(i) <= time && time < second.buffered.end(i)) {
-        second.currentTime = time;
-        break;
-      }
-    }
+function bindCarousel(hero) {
+  const buttons = [...hero.querySelectorAll(".lp-gift")];
+  const scenes = buttons.map((button) =>
+    document.getElementById(button.getAttribute("aria-controls")),
+  );
+  let current = 0;
+  let inView = false;
+  let timer;
+  let pending = 0;
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!inView || document.hidden || reduced.matches) return;
+    timer = setTimeout(() => show((current + 1) % scenes.length), 2000);
   }
-  function update() {
-    const active = visible && enabled && !root.hidden && !document.hidden;
-    control.setAttribute("aria-label", active ? "Pause video" : "Play video");
-    if (active && second && clips.some((v) => v.readyState < 3)) {
-      for (const v of clips) {
-        v.pause();
-        if (v.preload !== "auto") v.preload = "auto";
-      }
-      return;
-    }
-    if (active) alignClips();
-    clips.forEach((v) => {
-      if (!active) {
-        v.pause();
+
+  async function show(index) {
+    const request = ++pending;
+    clearTimeout(timer);
+    const next = scenes[index];
+    if (!next.complete || !next.naturalWidth) {
+      try {
+        await next.decode();
+      } catch {
+        if (request === pending) schedule();
         return;
       }
-      v.play().catch((error) => {
-        if (error.name === "AbortError") return;
-        enabled = false;
-        update();
-      });
-    });
-  }
-  document.addEventListener("visibilitychange", update);
-  control.onclick = () => {
-    enabled = !enabled;
-    update();
-  };
-  new IntersectionObserver(
-    ([entry]) => {
-      visible = entry.isIntersecting;
-      update();
-    },
-    { threshold: 0.18 },
-  ).observe(root);
-  reduced.addEventListener("change", () => {
-    enabled = !reduced.matches;
-    update();
-  });
-  if (second) {
-    for (const v of clips) {
-      v.addEventListener("canplay", update);
-      v.addEventListener("waiting", update);
     }
-    first.addEventListener("timeupdate", () => {
-      if (!first.paused && !second.paused && second.readyState >= 3)
-        alignClips();
-    });
+    if (request !== pending) return;
+    if (index !== current) {
+      // Keep an opaque background under the incoming scene throughout the fade.
+      scenes.forEach((scene, i) => {
+        scene.classList.toggle("is-previous", i === current);
+        scene.classList.toggle("is-active", i === index);
+        buttons[i].setAttribute("aria-pressed", String(i === index));
+      });
+      current = index;
+    }
+    schedule();
   }
-  if (range) {
-    range.oninput = () => root.style.setProperty("--split", range.value + "%");
-  }
-  if (root.classList.contains("demo")) {
-    const options = [...document.querySelectorAll("[data-gift]")];
-    const hero = root.closest(".hero");
-    const close = () => {
-      root.hidden = true;
-      hero.classList.remove("show-demo");
-      update();
-      options
-        .find((el) => el.getAttribute("aria-pressed") === "true")
-        ?.focus({ preventScroll: true });
-    };
-    root.querySelector(".close-demo").onclick = close;
-    hero.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !root.hidden) close();
-    });
-    options.forEach(
-      (btn, i) =>
-        (btn.onclick = () => {
-          const opening = root.hidden;
-          root.hidden = false;
-          hero.classList.add("show-demo");
-          if (opening && matchMedia("(max-width:900px)").matches)
-            hero.scrollIntoView({ block: "start" });
-          options.forEach((el) =>
-            el.setAttribute("aria-pressed", String(el === btn)),
-          );
-          if (i && second.getAttribute("src") !== btn.dataset.video) {
-            second.poster = btn.dataset.poster;
-            second.src = btn.dataset.video;
-            second.setAttribute("aria-label", btn.dataset.alt);
-          }
-          if (!opening && !reduced.matches) {
-            second.getAnimations().forEach((a) => a.cancel());
-            second.animate([{ opacity: 0 }, { opacity: 1 }], {
-              duration: 400,
-              easing: flow,
-            });
-          }
-          range.value = i ? 50 : 100;
-          range.oninput();
-          update();
-        }),
-    );
-  }
+
+  buttons.forEach((button, i) =>
+    button.addEventListener("click", () => show(i)),
+  );
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    schedule();
+  }).observe(hero);
+  document.addEventListener("visibilitychange", schedule);
+  reduced.addEventListener("change", schedule);
 }
+bindCarousel(document.querySelector(".hero"));
+
 const flow = getComputedStyle(document.documentElement)
   .getPropertyValue("--flow")
   .trim();
-document.querySelectorAll("[data-player]").forEach(bindPlayer);
 
 // Still images keep the Figma composition at rest. Playback is opt-in.
 function bindPreview(frame) {

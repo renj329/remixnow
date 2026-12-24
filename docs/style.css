@@ -240,42 +240,11 @@ h1 em {
   border-radius: 24px;
   --split: 50%;
 }
-.player video,
 .player > img {
   width: 100%;
   height: 100%;
   position: absolute;
   inset: 0;
-}
-.demo {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 64%;
-  height: 100%;
-  border-radius: 0;
-  aspect-ratio: auto;
-}
-.hero:after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      #050505 0%,
-      #050505 36%,
-      rgba(5, 5, 5, 0.64) 44%,
-      transparent 59%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(5, 5, 5, 0.8),
-      transparent 25%,
-      transparent 66%,
-      rgba(5, 5, 5, 0.76)
-    );
 }
 .player .result {
   clip-path: inset(0 0 0 var(--split));
@@ -311,18 +280,6 @@ h1 em {
   white-space: pre;
   line-height: 1;
   padding-bottom: 3px;
-}
-.demo .seam {
-  background: var(--lime);
-  top: 13%;
-  bottom: 22%;
-}
-.demo .seam span {
-  background: var(--lime);
-  width: 52px;
-  height: 52px;
-  top: 82%;
-  font-size: 29px;
 }
 input[type="range"] {
   position: absolute;
@@ -375,11 +332,6 @@ input[type="range"] {
   border: solid white;
   border-width: 0 3px;
   margin: 0;
-}
-.demo .play {
-  right: 6%;
-  bottom: 7%;
-  border: 1px solid #fff7;
 }
 .lp-gifts {
   display: flex;
@@ -509,11 +461,7 @@ figcaption {
 .lp-api-copy {
   position: relative;
   padding-right: 260px;
-}
-.lp-eyebrow {
-  font-weight: 600;
-  display: block;
-  margin-bottom: 8px;
+  margin-bottom: 32px;
 }
 .lp-api-copy p {
   max-width: 710px;
@@ -523,12 +471,12 @@ figcaption {
 .lp-proof-points {
   display: flex;
   gap: 36px;
-  margin: 32px 0 40px;
+  margin-bottom: 40px;
 }
 .lp-api-actions {
   position: absolute;
   right: 0;
-  top: 32px;
+  top: 1px;
 }
 .lp-api-cases video {
   width: 100%;
@@ -662,20 +610,6 @@ details[open] span {
   font-size: 12px;
   color: var(--muted);
 }
-@media (min-width: 1921px) {
-  .demo {
-    width: calc(50% + 269px);
-  }
-  .hero:after {
-    background:
-      linear-gradient(
-        90deg,
-        #050505 calc(50% - 269px),
-        transparent calc(50% + 150px)
-      ),
-      linear-gradient(#050505bf, transparent 25%, transparent 65%, #050505bb);
-  }
-}
 @media (max-width: 1200px) {
   .lp-steps,
   .lp-api-card {
@@ -722,7 +656,7 @@ details[open] span {
   }
   .lp-api-actions {
     position: static;
-    margin-bottom: 32px;
+    margin-top: 20px;
   }
   .lp-gift {
     width: 76px;
@@ -785,37 +719,6 @@ details[open] span {
   }
   h1 {
     font-size: clamp(36px, 7.8vw, 54px);
-  }
-  .demo {
-    position: relative;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16/9;
-  }
-  .hero.show-demo {
-    padding-top: 76px;
-  }
-  .hero.show-demo .lp-hero-copy {
-    margin-top: 24px;
-  }
-  .hero:after {
-    display: none;
-  }
-  .demo .play {
-    bottom: 12px;
-    right: 12px;
-  }
-  .demo .close-demo {
-    top: 12px;
-    right: 12px;
-  }
-  .demo .seam {
-    top: 0;
-    bottom: 0;
-  }
-  .demo .seam span {
-    width: 40px;
-    height: 40px;
   }
   .lp-gifts {
     margin: 24px auto;
@@ -892,10 +795,6 @@ details[open] span {
   .player {
     border-radius: 16px;
   }
-  .demo {
-    border-radius: 0;
-    aspect-ratio: 1.6;
-  }
   .lp-gift {
     width: 23%;
   }
@@ -920,7 +819,7 @@ details[open] span {
     line-height: 1.15;
   }
   .lp-proof-points {
-    margin: 24px 0;
+    margin-bottom: 24px;
     font-size: 14px;
   }
   .lp-questions summary {
@@ -956,41 +855,26 @@ details[open] span {
   pointer-events: none;
   inset: 0;
   overflow: hidden;
-  transition: opacity 0.4s var(--flow);
 }
 .film-cover img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 72% 28%;
 }
-.show-demo .film-cover {
-  opacity: 0;
+.film-cover .is-previous {
+  opacity: 1;
 }
-.close-demo {
-  position: absolute;
-  top: 13%;
-  right: 6%;
-  width: 40px;
-  height: 40px;
+.film-cover .is-active {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.3s ease-in-out;
+}
+.film-cover:after {
   z-index: 2;
-  border-radius: 50%;
-  background: rgb(5 5 5 / 0.65);
-  border: 1px solid #fff7;
-}
-.close-demo:before,
-.close-demo:after {
-  position: absolute;
-  left: 10px;
-  top: 18px;
-  width: 18px;
-  height: 2px;
-  content: "";
-  background: white;
-  transform: rotate(45deg);
-}
-.close-demo:after {
-  transform: rotate(-45deg);
 }
 /* The reference thumbnail also plays a sweep of the comparison slider. */
 .reference {

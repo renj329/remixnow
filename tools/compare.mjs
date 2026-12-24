@@ -32,8 +32,6 @@ try {
     ].map((el) => {
       const { height, y } = el.getBoundingClientRect();
       const content = el.cloneNode(true);
-      // Figma keeps the interactive comparison under the hero cover.
-      content.querySelector(".demo")?.removeAttribute("hidden");
       content
         .querySelectorAll("[hidden],.lp-language-short")
         .forEach((n) => n.remove());
@@ -45,8 +43,26 @@ try {
         section.querySelectorAll(".pair > figure .compare input[type=range]")
           .length,
     );
-    const cover = document.querySelector(".film-cover img");
-    return { palette, sections, examples, coverLoaded: !!cover?.naturalWidth };
+    const scenes = [...document.querySelectorAll(".film-cover img")];
+    const buttons = [...document.querySelectorAll(".lp-gift")];
+    const carouselReady =
+      scenes.length === 4 &&
+      buttons.length === 4 &&
+      scenes.every(
+        (scene, i) =>
+          scene.naturalWidth &&
+          buttons[i].getAttribute("aria-controls") === scene.id &&
+          buttons[i].getAttribute("aria-pressed") ===
+            String(scene.classList.contains("is-active")),
+      );
+    const card = document.querySelector(".lp-api-card");
+    const apiHeader = document.querySelector(".lp-api-copy");
+    const headerOutside =
+      !card.contains(apiHeader) &&
+      apiHeader.getBoundingClientRect().bottom <=
+        card.getBoundingClientRect().top &&
+      apiHeader.querySelectorAll("h2, p, .lp-api-actions").length === 3;
+    return { palette, sections, examples, carouselReady, headerOutside };
   }, Object.keys(design.palette));
   let errors = 0;
   const error = (...args) => {
@@ -72,7 +88,9 @@ try {
   }
   if (view.sections.length !== design.sections.length)
     error("Section count differs");
-  if (!view.coverLoaded) error("Missing hero cover");
+  if (!view.carouselReady)
+    error("Check all four hero images and avatar controls");
+  if (!view.headerOutside) error("Developer header must sit above the card");
   const pairs = design.sections.filter(
     (s) => s.copy.split("Original Result ‹ ›").length === 3,
   );
@@ -110,9 +128,11 @@ try {
   }
   // Check the tall Safari window where a cached 991px hero left a 77px gap.
   await page.setViewportSize({ width: 2240, height: 1068 });
-  const gap = await page.locator(".film-cover").evaluate((cover) =>
-    window.innerHeight - cover.getBoundingClientRect().bottom
-  );
+  const gap = await page
+    .locator(".film-cover")
+    .evaluate(
+      (cover) => window.innerHeight - cover.getBoundingClientRect().bottom,
+    );
   if (gap > 0) error("Uncovered pixels below the hero", gap);
   console.log(
     design.sections.length,
