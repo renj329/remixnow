@@ -32,9 +32,7 @@ try {
     ].map((el) => {
       const { height, y } = el.getBoundingClientRect();
       const content = el.cloneNode(true);
-      content
-        .querySelectorAll("[hidden],.lp-language-short")
-        .forEach((n) => n.remove());
+      content.querySelectorAll("[hidden]").forEach((n) => n.remove());
       content.querySelectorAll("br").forEach((n) => n.replaceWith(" "));
       const collect = (selector, measure) =>
         [...el.querySelectorAll(selector)].map(measure);

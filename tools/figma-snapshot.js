@@ -37,7 +37,8 @@ const sections = screen.children.map(section=>{
       return;
     }
     if(!n.visible) return;
-    if(n.name.startsWith("Primary button ·") || (n.name==="Link" && n.children?.some(c=>c.type==="TEXT" && c.visible))){
+    if(n.name.startsWith("Primary button ·") || (n.name==="Link" && n.children?.some(c=>c.type==="TEXT" && c.visible)) ||
+       (n.name==="Button" && n.children?.some(c=>c.name==="Icon" && c.visible))){
       const icon=n.children.find(c=>c.visible && c.type!=="TEXT");
       style.buttons.push([...box(n),icon?Math.round(icon.width):0]);
     }

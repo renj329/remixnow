@@ -149,7 +149,11 @@ summary {
 .home-product-dropdown a:hover {
   background: var(--lime);
 }
-.lp-language-short,
+.lp-language-trigger {
+  padding: 0 16px;
+  border: 1px solid rgb(223 223 223 / 54%);
+  border-radius: 12px;
+}
 .home-menu-toggle {
   display: none;
 }
@@ -176,9 +180,6 @@ summary {
 .home-button:hover {
   background: var(--ink);
   color: var(--lime);
-}
-.home-header.fixed .home-button:hover img {
-  filter: invert(1);
 }
 .home-header .home-button:hover,
 .hero .home-button:hover {
@@ -222,11 +223,17 @@ h1 em {
   max-width: min(440px, 33vw);
   line-height: 2;
 }
-.hero .home-button,
-.home-header .home-button {
+.hero .lp-actions {
   min-height: 56px;
-  min-width: 253px;
-  padding-inline: 26px;
+}
+.home-button.extension-button {
+  min-width: 252px;
+  min-height: 52px;
+  padding: 15px 24px;
+  border-radius: 999px;
+  gap: 9px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 .player {
   position: relative;
@@ -676,6 +683,9 @@ details[open] span {
   .home-nav-trigger {
     padding: 0 4px;
   }
+  .lp-language-trigger {
+    padding: 0 10px;
+  }
 }
 @media (min-width: 901px) and (max-width: 1120px) {
   .lp-brand {
@@ -818,13 +828,8 @@ details[open] span {
   .lp-language-trigger {
     gap: 2px;
     font-size: 13px;
-    padding: 0 2px;
-  }
-  .lp-language-full {
-    display: none;
-  }
-  .lp-language-short {
-    display: block;
+    padding: 0 6px;
+    min-height: 38px;
   }
   .pair {
     grid-template-columns: 1fr;
@@ -884,8 +889,25 @@ details[open] span {
     font-size: 36px;
   }
 }
-@media (max-width: 460px) {
-  .download-brand {
+@media (max-width: 480px) {
+  .extension-browser {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  .home-header .lp-brand img {
+    width: 116px;
+  }
+  .lp-header-actions {
+    gap: 4px;
+  }
+  .home-header .home-button {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 369px) {
+  .extension-label {
     display: none;
   }
 }
@@ -895,10 +917,6 @@ details[open] span {
   }
   .lp-header-actions {
     gap: 3px;
-  }
-  .home-header .home-button {
-    padding-inline: 9px;
-    font-size: 13px;
   }
   h1 {
     font-size: 32px;
