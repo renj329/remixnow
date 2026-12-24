@@ -86,6 +86,45 @@ function bindNavigation() {
 
 bindNavigation();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Cache two small, soft versions of each scene once. Scrolling only blends
+// them, avoiding a full-screen blur pass on every frame on Retina displays.
+function prepareScene(image) {
+  const scene = document.createElement("div");
+  scene.className = "film-scene";
+  image.replaceWith(scene);
+  scene.append(image);
+
+  function prepare() {
+    if (!image.naturalWidth) return;
+    for (const width of [640, 256]) {
+      const layer = document.createElement("canvas");
+      layer.width = width;
+      layer.height = Math.round(
+        (width * image.naturalHeight) / image.naturalWidth,
+      );
+      const ctx = layer.getContext("2d");
+      if (!ctx) return;
+      ctx.imageSmoothingQuality = "high";
+      if ("filter" in ctx) {
+        ctx.filter = "blur(2px)";
+        ctx.drawImage(image, 0, 0, width, layer.height);
+      } else {
+        // Older WebKit has no canvas filter. Soften once by downsampling
+        // and interpolating instead of filtering a viewport-sized element.
+        const w = width / 4;
+        const h = Math.round(layer.height / 4);
+        ctx.drawImage(image, 0, 0, w, h);
+        ctx.imageSmoothingQuality = "low";
+        ctx.drawImage(layer, 0, 0, w, h, 0, 0, width, layer.height);
+      }
+      scene.append(layer);
+    }
+  }
+  if (image.complete) prepare();
+  else image.addEventListener("load", prepare, { once: true });
+}
+
 function bindCarousel(hero) {
   const buttons = [...hero.querySelectorAll(".lp-gift")];
   const scenes = buttons.map((button) =>
@@ -94,6 +133,7 @@ function bindCarousel(hero) {
   // The original shot opens the page once, then the four characters loop.
   let current = -1;
   let active = hero.querySelector(".film-intro");
+  [active, ...scenes].forEach(prepareScene);
   let inView = false;
   let timer;
   let pending = 0;
@@ -251,11 +291,10 @@ document.querySelectorAll(".lp-questions details").forEach(bindAnswer);
 function bindScrollMotion() {
   const hero = document.querySelector(".hero");
   const cover = hero.querySelector(".film-cover");
-  const heroText = hero.querySelectorAll(".lp-hero-copy > :is(h1, p)");
+  const copy = hero.querySelector(".lp-hero-copy");
   const compact = matchMedia("(max-width: 900px)");
-  let heroHeight, coverSize, lastProgress;
+  let heroHeight, progress;
   const selectors = [
-    ".lp-hero-copy",
     ".lp-module-head",
     ".block > p",
     ".pair figure",
@@ -278,35 +317,39 @@ function bindScrollMotion() {
     const t = Math.min(1, Math.max(0, value));
     return t * t * (3 - 2 * t);
   };
-  function renderHero(scroll) {
-    // Use scroll position directly so reversing direction restores the same frame.
-    const end = compact.matches ? 0.38 : 0.3;
-    const progress =
-      reduced.matches || scroll <= 0 || scroll >= heroHeight
-        ? 0
-        : Math.min(scroll / heroHeight, end);
-    if (progress === lastProgress) return;
-    lastProgress = progress;
+  function renderHero(scroll, elapsed) {
+    const target = reduced.matches
+      ? 0
+      : Math.min(0.48, Math.max(0, scroll / heroHeight));
+    if (progress === target) return false;
+    // Ease wheel steps without changing native scrolling or queuing transitions.
+    const snap =
+      progress == null ||
+      reduced.matches ||
+      scroll >= heroHeight ||
+      Math.abs(target - progress) < 0.001;
+    progress = snap
+      ? target
+      : target + (progress - target) * Math.exp(-elapsed / 65);
 
-    // Soften the entire carousel from the first scroll, reaching full blur
-    // when the copy fades out. Keep the sibling controls in focus.
-    const blur = (compact.matches ? 12 : 18) * smooth(progress / end);
-    cover.style.filter = blur ? `blur(${blur.toFixed(2)}px)` : "";
-    // Extend the image by three blur radii at each edge, inside the clipped hero.
-    cover.style.scale = blur ? String(1 + (6 * blur) / coverSize) : "";
+    cover.style.setProperty("--soft", smooth(progress / 0.15));
+    cover.style.setProperty("--deep", smooth((progress - 0.1) / 0.38));
+    cover.style.scale = progress
+      ? String(1 + 0.045 * smooth(progress / 0.48))
+      : "";
 
-    const start = compact.matches ? 0.12 : 0.08;
-    const fade = smooth((progress - start) / (end - start));
-    for (const el of heroText) {
-      el.style.opacity = fade ? String(1 - fade) : "";
-      el.style.filter =
-        fade && fade < 1 ? `blur(${(18 * fade).toFixed(2)}px)` : "";
-    }
+    // Keep the heading, description, portraits and extension button together.
+    const fade = compact.matches
+      ? smooth((progress - 0.12) / 0.26)
+      : smooth((progress - 0.08) / 0.22);
+    copy.style.opacity = fade ? String(1 - fade) : "";
+    copy.style.filter =
+      fade && fade < 1 ? `blur(${(18 * fade).toFixed(2)}px)` : "";
+    copy.classList.toggle("is-faded", fade === 1);
+    return !snap;
   }
   function measure() {
     heroHeight = hero.offsetHeight;
-    coverSize = Math.min(heroHeight, hero.offsetWidth);
-    lastProgress = undefined;
     for (const item of items) {
       let y = 0;
       for (let n = item.el; n; n = n.offsetParent) y += n.offsetTop;
@@ -325,10 +368,10 @@ function bindScrollMotion() {
     const h = innerHeight,
       scroll = scrollY,
       focus = document.querySelector(":focus-visible");
-    const blend = 1 - Math.exp(-Math.min(64, Math.max(1, now - last)) / 160);
+    const elapsed = Math.min(64, Math.max(1, now - last));
+    const blend = 1 - Math.exp(-elapsed / 160);
     last = now;
-    renderHero(scroll);
-    let settling = false;
+    let settling = renderHero(scroll, elapsed);
     for (const item of items) {
       const { el, top, bottom } = item;
       const instant = reduced.matches || el.contains(focus);
@@ -361,6 +404,10 @@ function bindScrollMotion() {
     .querySelectorAll("main > section")
     .forEach((el) => observer.observe(el));
   window.addEventListener("scroll", schedule, { passive: true });
+  compact.addEventListener("change", () => {
+    progress = undefined;
+    schedule();
+  });
   window.addEventListener("resize", measure);
   window.addEventListener("pageshow", measure);
   document.addEventListener("focusin", schedule);
