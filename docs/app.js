@@ -65,7 +65,7 @@ function bindNavigation() {
     if (event.target.closest("a")) showDrawer(false);
   });
   header
-    .querySelector(".lp-header-actions > a")
+    .querySelector(".lp-header-actions > .extension-button")
     .addEventListener("click", () => showDrawer(false));
   mobile.addEventListener("change", () => showDrawer(false));
   document.addEventListener("click", (event) => {

@@ -181,11 +181,6 @@ summary {
   background: var(--ink);
   color: var(--lime);
 }
-.home-header .home-button:hover,
-.hero .home-button:hover {
-  color: var(--ink);
-  background: var(--white);
-}
 .hero {
   position: relative;
   isolation: isolate;
@@ -204,7 +199,7 @@ summary {
   padding-top: 30px;
   position: relative;
 }
-.lp-hero-copy a,
+.lp-hero-copy .home-button,
 .lp-gift {
   pointer-events: auto;
 }
@@ -1064,10 +1059,6 @@ input[type="range"]::-moz-range-thumb {
 }
 .home-header.fixed .home-menu-toggle {
   color: var(--ink);
-}
-.home-header.fixed .home-button:hover {
-  color: var(--lime);
-  background: var(--ink);
 }
 @media (max-width: 900px) {
   .home-header.fixed .home-navigation {
