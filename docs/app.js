@@ -249,6 +249,11 @@ document.querySelectorAll(".lp-questions details").forEach(bindAnswer);
 
 // Read layout only after it changes. Translated elements must not influence their own scroll progress.
 function bindScrollMotion() {
+  const hero = document.querySelector(".hero");
+  const cover = hero.querySelector(".film-cover");
+  const heroText = hero.querySelectorAll(".lp-hero-copy > :is(h1, p)");
+  const compact = matchMedia("(max-width: 900px)");
+  let heroHeight, coverSize, lastProgress;
   const selectors = [
     ".lp-hero-copy",
     ".lp-module-head",
@@ -273,7 +278,33 @@ function bindScrollMotion() {
     const t = Math.min(1, Math.max(0, value));
     return t * t * (3 - 2 * t);
   };
+  function renderHero(scroll) {
+    // Use scroll position directly so reversing direction restores the same frame.
+    const progress =
+      reduced.matches || scroll <= 0 || scroll >= heroHeight
+        ? 0
+        : Math.min(scroll / heroHeight, 0.5);
+    if (progress === lastProgress) return;
+    lastProgress = progress;
+
+    const start = compact.matches ? 0.12 : 0.08;
+    const blur = 6 * smooth((progress - start) / (0.48 - start));
+    cover.style.filter = blur ? `blur(${blur.toFixed(2)}px)` : "";
+    // Extend the image by three blur radii at each edge, inside the clipped hero.
+    cover.style.scale = blur ? String(1 + (6 * blur) / coverSize) : "";
+
+    // Blur the text earlier than the image, keeping the controls sharp.
+    const fade = smooth((progress - start) / (compact.matches ? 0.26 : 0.22));
+    for (const el of heroText) {
+      el.style.opacity = fade ? String(1 - fade) : "";
+      el.style.filter =
+        fade && fade < 1 ? `blur(${(18 * fade).toFixed(2)}px)` : "";
+    }
+  }
   function measure() {
+    heroHeight = hero.offsetHeight;
+    coverSize = Math.min(heroHeight, hero.offsetWidth);
+    lastProgress = undefined;
     for (const item of items) {
       let y = 0;
       for (let n = item.el; n; n = n.offsetParent) y += n.offsetTop;
@@ -294,6 +325,7 @@ function bindScrollMotion() {
       focus = document.querySelector(":focus-visible");
     const blend = 1 - Math.exp(-Math.min(64, Math.max(1, now - last)) / 160);
     last = now;
+    renderHero(scroll);
     let settling = false;
     for (const item of items) {
       const { el, top, bottom } = item;
