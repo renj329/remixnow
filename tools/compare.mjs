@@ -60,7 +60,7 @@ try {
           return [...box(node), img?.naturalWidth ? img.width : 0];
         }),
         players: collect(".compare", box),
-        previews: collect(".lp-api-media video, .lp-api-original", box),
+        previews: collect(".lp-api-media video", box),
         tips: collect(".lp-tip strong", background),
         headings: collect("h1, h2", (node) => {
           const css = getComputedStyle(node);
@@ -104,13 +104,14 @@ try {
     const previewsReady = await Promise.all(
       media.map(async (frame) => {
         const inset = frame.querySelector(".lp-api-original");
-        const poster = frame.querySelector("video")?.poster;
-        if (!inset || !poster) return false;
-        inset.loading = "eager";
-        const cover = new Image();
-        cover.src = poster;
+        const clips = [...frame.querySelectorAll("video")];
+        if (!inset || clips.length !== 2) return false;
         try {
-          await Promise.all([cover.decode(), inset.decode()]);
+          await Promise.all(clips.map((clip) => {
+            const cover = new Image();
+            cover.src = clip.poster;
+            return cover.decode();
+          }));
         } catch {
           return false;
         }
@@ -126,6 +127,9 @@ try {
       }),
     );
     return {
+      videoCount: document.querySelectorAll(
+        ".film-scene video, .compare video[data-src], .lp-api-media video[data-src]",
+      ).length,
       palette,
       sections,
       examples,
@@ -158,6 +162,8 @@ try {
   }
   if (view.sections.length !== design.sections.length)
     error("Section count differs");
+  if (view.videoCount !== 31)
+    error("Expected 5 hero clips, 20 comparison clips and 6 developer clips", view.videoCount);
   if (!view.carouselReady)
     error("Check the opening shot, four hero images and avatar controls");
   if (!view.headerOutside) error("Developer header must sit above the card");

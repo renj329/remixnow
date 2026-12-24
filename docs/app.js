@@ -87,42 +87,68 @@ function bindNavigation() {
 bindNavigation();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-// Cache two small, soft versions of each scene once. Scrolling only blends
-// them, avoiding a full-screen blur pass on every frame on Retina displays.
+// Keep the original image visible until the first playable frame. Only the
+// current scene plays, and its soft layers follow the same video frame.
 function prepareScene(image) {
   const scene = document.createElement("div");
   scene.className = "film-scene";
   image.replaceWith(scene);
   scene.append(image);
+  const video = document.createElement("video");
+  video.muted = video.loop = video.playsInline = true;
+  video.preload = "none";
+  scene.append(video);
 
-  function prepare() {
-    if (!image.naturalWidth) return;
-    for (const width of [640, 256]) {
-      const layer = document.createElement("canvas");
-      layer.width = width;
-      layer.height = Math.round(
-        (width * image.naturalHeight) / image.naturalWidth,
-      );
-      const ctx = layer.getContext("2d");
-      if (!ctx) return;
-      ctx.imageSmoothingQuality = "high";
+  const layers = [320, 128].map((width) => {
+    const layer = document.createElement("canvas");
+    layer.width = width;
+    layer.height = (width * 9) / 16;
+    scene.append(layer);
+    return layer.getContext("2d");
+  });
+  function paint(source) {
+    for (const ctx of layers) {
+      if (!ctx) continue;
+      const { width, height } = ctx.canvas;
+      ctx.clearRect(0, 0, width, height);
       if ("filter" in ctx) {
-        ctx.filter = "blur(2px)";
-        ctx.drawImage(image, 0, 0, width, layer.height);
+        ctx.filter = "blur(1px)";
+        ctx.drawImage(source, 0, 0, width, height);
       } else {
-        // Older WebKit has no canvas filter. Soften once by downsampling
-        // and interpolating instead of filtering a viewport-sized element.
-        const w = width / 4;
-        const h = Math.round(layer.height / 4);
-        ctx.drawImage(image, 0, 0, w, h);
-        ctx.imageSmoothingQuality = "low";
-        ctx.drawImage(layer, 0, 0, w, h, 0, 0, width, layer.height);
+        // WebKit without canvas filters can interpolate a smaller frame.
+        ctx.drawImage(source, 0, 0, width / 2, height / 2);
+        ctx.drawImage(ctx.canvas, 0, 0, width / 2, height / 2, 0, 0, width, height);
       }
-      scene.append(layer);
     }
   }
-  if (image.complete) prepare();
-  else image.addEventListener("load", prepare, { once: true });
+  function paintPoster() {
+    if (!scene.classList.contains("is-playing") && image.naturalWidth)
+      paint(image);
+  }
+  if (image.complete) paintPoster();
+  else image.addEventListener("load", paintPoster, { once: true });
+
+  const cover = scene.parentElement;
+  function update() {
+    if (video.readyState >= 2 && +cover.style.getPropertyValue("--soft"))
+      paint(video);
+  }
+  if (video.requestVideoFrameCallback) {
+    function onFrame() {
+      update();
+      video.requestVideoFrameCallback(onFrame);
+    }
+    video.requestVideoFrameCallback(onFrame);
+  } else video.addEventListener("timeupdate", update);
+  video.addEventListener("playing", () => {
+    scene.classList.add("is-playing");
+    update();
+  });
+  video.addEventListener("error", () => {
+    scene.classList.remove("is-playing");
+    paintPoster();
+  });
+  return video;
 }
 
 function bindCarousel(hero) {
@@ -133,14 +159,31 @@ function bindCarousel(hero) {
   // The original shot opens the page once, then the four characters loop.
   let current = -1;
   let active = hero.querySelector(".film-intro");
-  [active, ...scenes].forEach(prepareScene);
+  const videos = new Map(
+    [active, ...scenes].map((img) => [img, prepareScene(img)]),
+  );
   let inView = false;
   let timer;
   let pending = 0;
 
   function schedule() {
     clearTimeout(timer);
-    if (!inView || document.hidden || reduced.matches) return;
+    const video = videos.get(active);
+    if (!inView || document.hidden || reduced.matches) {
+      video.pause();
+      return;
+    }
+    if (!video.src) video.src = active.dataset.video;
+    video.play().catch(() => {
+      if (video.paused && videos.get(active) === video)
+        video.parentElement.classList.remove("is-playing");
+    });
+    const next = scenes[(current + 1) % scenes.length];
+    const upcoming = videos.get(next);
+    if (!upcoming.src) {
+      upcoming.preload = "auto";
+      upcoming.src = next.dataset.video;
+    }
     timer = setTimeout(() => show((current + 1) % scenes.length), 2000);
   }
 
@@ -158,6 +201,11 @@ function bindCarousel(hero) {
     }
     if (request !== pending) return;
     if (index !== current) {
+      const outgoing = videos.get(active);
+      const incoming = videos.get(next);
+      outgoing.pause();
+      if (incoming.duration > 0 && !reduced.matches)
+        incoming.currentTime = outgoing.currentTime % incoming.duration;
       // Keep an opaque background under the incoming scene throughout the fade.
       hero.querySelector(".is-previous")?.classList.remove("is-previous");
       active.classList.replace("is-active", "is-previous");
@@ -187,67 +235,81 @@ const flow = getComputedStyle(document.documentElement)
   .getPropertyValue("--flow")
   .trim();
 
-// Still images keep the Figma composition at rest. Playback is opt-in.
+// Comparisons and developer insets share one playback clock per pair.
 function bindPreview(frame) {
+  const videos = [...frame.querySelectorAll("video")];
+  const [master, peer] = videos;
   const slider = frame.querySelector("input");
-  const play = frame.querySelector(".play");
-  let raf;
-  function syncSplit() {
-    frame.style.setProperty("--split", slider.value + "%");
+  const play =
+    frame.querySelector(".reference") || document.createElement("button");
+  if (slider) {
+    slider.addEventListener("input", () => {
+      frame.style.setProperty("--split", slider.value + "%");
+    });
+  } else {
+    play.type = "button";
+    play.className = "play";
+    frame.append(play);
   }
+
+  let visible = false;
+  let paused = reduced.matches;
+  let request = 0;
   function stop() {
-    cancelAnimationFrame(raf);
-    raf = undefined;
+    request++;
+    for (const video of videos) video.pause();
     play.setAttribute("aria-label", "Play preview");
   }
-  slider.addEventListener("input", () => {
+  function align() {
+    if (
+      !master.paused &&
+      peer.readyState >= 2 &&
+      !peer.seeking &&
+      Math.abs(master.currentTime - peer.currentTime) > 0.09
+    )
+      peer.currentTime = master.currentTime;
+  }
+  function restorePosters() {
     stop();
-    syncSplit();
-  });
-  play.onclick = () => {
-    if (raf !== undefined) {
-      stop();
-      return;
+    for (const video of videos) {
+      video.removeAttribute("src");
+      video.load();
     }
+  }
+  async function refresh() {
+    if (!visible || document.hidden || paused) return stop();
+    const id = ++request;
     play.setAttribute("aria-label", "Pause preview");
-    const start = Number(slider.value);
-    const steps = [start, 8, 92, start];
-    const started = performance.now();
-    const tick = (now) => {
-      const t = Math.min(3, Math.max(0, now - started) / 1600);
-      const i = Math.min(2, Math.floor(t));
-      const x = (1 - Math.cos(Math.PI * (t - i))) / 2;
-      slider.value = steps[i] + (steps[i + 1] - steps[i]) * x;
-      syncSplit();
-      if (t < 3) raf = requestAnimationFrame(tick);
-      else stop();
-    };
-    raf = requestAnimationFrame(tick);
-  };
-  reduced.addEventListener("change", stop);
+    try {
+      await Promise.all(
+        videos.map((video) => {
+          video.muted = true;
+          if (!video.src) video.src = video.dataset.src;
+          return video.play();
+        }),
+      );
+      if (id === request) align();
+    } catch {
+      if (id === request) restorePosters();
+    }
+  }
+  for (const video of videos) video.addEventListener("error", restorePosters);
+  master.addEventListener("timeupdate", align);
+  play.addEventListener("click", () => {
+    paused = play.getAttribute("aria-label") === "Pause preview";
+    refresh();
+  });
   new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) stop();
+    visible = entry.isIntersecting;
+    refresh();
   }).observe(frame);
+  document.addEventListener("visibilitychange", refresh);
+  reduced.addEventListener("change", () => {
+    paused = reduced.matches;
+    refresh();
+  });
 }
-document.querySelectorAll("[data-still]").forEach(bindPreview);
-
-// Preserve the full poster until playback, then hand off to native controls.
-document.querySelectorAll(".lp-api-cases video").forEach((video) => {
-  const play = document.createElement("button");
-  play.type = "button";
-  play.className = "play";
-  play.setAttribute("aria-label", "Play " + video.getAttribute("aria-label"));
-  play.onclick = () => {
-    video.controls = true;
-    play.remove();
-    video.focus({ preventScroll: true });
-    video.play().catch(() => {
-      // Leave native controls available for a retry.
-    });
-  };
-  video.controls = false;
-  video.after(play);
-});
+document.querySelectorAll(".compare, .lp-api-media").forEach(bindPreview);
 
 function bindAnswer(details) {
   const summary = details.querySelector("summary");

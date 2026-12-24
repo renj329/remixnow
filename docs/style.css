@@ -229,7 +229,7 @@ h1 em {
   min-height: 56px;
 }
 .home-button.extension-button {
-  min-width: 252px;
+  min-width: 194px;
   min-height: 52px;
   padding: 15px 24px;
   border-radius: 999px;
@@ -246,7 +246,7 @@ h1 em {
   border-radius: 24px;
   --split: 50%;
 }
-.player > img {
+.player > video {
   width: 100%;
   height: 100%;
   position: absolute;
@@ -493,7 +493,7 @@ figcaption {
 .lp-api-media {
   position: relative;
 }
-.lp-api-media video {
+.lp-api-media video:first-child {
   width: 100%;
   height: auto;
   aspect-ratio: 16/9;
@@ -507,9 +507,6 @@ figcaption {
   bottom: 4.5%;
   border-radius: 8px;
   pointer-events: none;
-}
-.lp-api-media video[controls] ~ .lp-api-original {
-  display: none;
 }
 .lp-api-cases .play {
   inset: 0 0 auto;
@@ -891,11 +888,6 @@ details[open] span {
     font-size: 36px;
   }
 }
-@media (max-width: 480px) {
-  .extension-browser {
-    display: none;
-  }
-}
 @media (max-width: 410px) {
   .home-header .lp-brand img {
     width: 116px;
@@ -933,6 +925,7 @@ details[open] span {
 }
 .film-scene,
 .film-cover img,
+.film-cover video,
 .film-cover canvas {
   position: absolute;
   inset: 0;
@@ -942,6 +935,7 @@ details[open] span {
   object-position: 72% 28%;
 }
 .film-scene,
+.film-scene:not(.is-playing) video,
 .film-cover > img:not(.is-active) {
   opacity: 0;
 }
@@ -962,7 +956,7 @@ details[open] span {
 .film-cover:after {
   z-index: 2;
 }
-/* The reference thumbnail also plays a sweep of the comparison slider. */
+/* The reference thumbnail controls both halves of the video. */
 .reference {
   width: 14.46%;
   height: auto;
@@ -992,15 +986,15 @@ details[open] span {
   opacity: 0;
   transition: opacity 0.18s var(--ease);
 }
-.reference:is(:hover, :focus-visible, [aria-label^="Pause"]):before,
-.reference:is(:hover, :focus-visible, [aria-label^="Pause"]):after {
+.reference:is(:hover, :focus-visible):before,
+.reference:is(:hover, :focus-visible):after {
   opacity: 1;
 }
 #examples figure:last-child .compare,
 #drama figure:first-child .compare {
   border-radius: 16px;
 }
-#drama .compare > img {
+#drama .compare > video {
   object-position: left center;
 }
 input[type="range"] {
@@ -1015,6 +1009,14 @@ input[type="range"]::-moz-range-thumb {
   width: 1px;
   height: 100%;
 }
+@media (min-width: 901px) {
+  .film-cover:has(.is-playing):after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #05050566, transparent 62%);
+  }
+}
 @media (max-width: 1350px) and (min-width: 901px) {
   .film-cover:after {
     content: "";
@@ -1024,8 +1026,11 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 @media (max-width: 900px) {
-  .film-cover :is(img, canvas) {
+  .film-cover :is(img, video, canvas) {
     object-position: 86% 50%;
+  }
+  .film-scene.is-playing :is(video, canvas) {
+    object-position: 65% 50%;
   }
   .film-cover:after {
     content: "";
@@ -1044,7 +1049,7 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 @media (max-width: 600px) {
-  .film-cover :is(img, canvas) {
+  .film-cover :is(img, video, canvas) {
     object-position: 79% 50%;
   }
 }

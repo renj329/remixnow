@@ -35,8 +35,8 @@
     />
 
     <link rel="icon" href="assets/mark.svg" />
-    <link rel="stylesheet" href="style.css?v=7b23820493" />
-    <script src="app.js?v=8d97d717a9" defer></script>
+    <link rel="stylesheet" href="style.css?v=9bc954803c" />
+    <script src="app.js?v=1b996d9aec" defer></script>
   </head>
   <body id="top">
     <a class="lp-skip" href="#main">Skip to Content</a>
@@ -154,10 +154,10 @@
           <button
             type="button"
             class="home-button extension-button"
-            aria-label="Add Chrome Extension"
+            aria-label="Add to Chrome"
           >
             <img src="assets/chrome.svg" alt="" width="22" height="22" />
-            <span>Add<span class="extension-label"><span class="extension-browser"> Chrome</span> Extension</span></span>
+            <span>Add<span class="extension-label"> to Chrome</span></span>
           </button>
         </div>
         <div class="home-menu-backdrop" hidden></div>
@@ -168,6 +168,7 @@
         <div class="film-cover" aria-hidden="true">
           <img
             src="assets/showcase/scene-intro.webp"
+            data-video="assets/motion/scene-intro.mp4"
             class="film-intro is-active"
             fetchpriority="high"
             alt=""
@@ -175,21 +176,25 @@
           <img
             id="scene-sunglasses"
             src="assets/showcase/scene-sunglasses.webp"
+            data-video="assets/motion/scene-sunglasses.mp4"
             alt=""
           />
           <img
             id="scene-blonde"
             src="assets/showcase/scene-blonde.webp"
+            data-video="assets/motion/scene-blonde.mp4"
             alt=""
           />
           <img
             id="scene-puppet"
             src="assets/showcase/scene-puppet.webp"
+            data-video="assets/motion/scene-puppet.mp4"
             alt=""
           />
           <img
             id="scene-braids"
             src="assets/showcase/scene-braids.webp"
+            data-video="assets/motion/scene-braids.mp4"
             alt=""
           />
         </div>
@@ -256,7 +261,7 @@
           <div class="lp-actions">
             <button type="button" class="home-button extension-button">
               <img src="assets/chrome.svg" alt="" width="22" height="22" />
-              Add Chrome Extension
+              Add to Chrome
             </button>
           </div>
         </div>
@@ -275,21 +280,27 @@
         </p>
         <div class="pair">
           <figure>
-            <div class="player compare" data-still>
-              <img
+            <div class="player compare">
+              <video
                 class="original"
-                src="assets/showcase/race-before.webp"
-                alt="A vintage race car driver"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/race-before.mp4"
+                poster="assets/showcase/race-before.webp"
+                aria-label="A vintage race car driver"
+              ></video>
+              <video
                 class="result"
-                src="assets/showcase/race-after.webp"
-                alt="A woman with braids behind the wheel"
-                loading="lazy"
-                decoding="async"
-              />
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/race-after.mp4"
+                poster="assets/showcase/race-after.webp"
+                aria-label="A woman with braids behind the wheel"
+              ></video>
               <span class="tag">Original</span>
               <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
@@ -316,21 +327,27 @@
             <figcaption>A New Lead for Your Film</figcaption>
           </figure>
           <figure>
-            <div class="player compare" data-still>
-              <img
+            <div class="player compare">
+              <video
                 class="original"
-                src="assets/showcase/explosion-before.webp"
-                alt="A man walking away from an explosion"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/explosion-before.mp4"
+                poster="assets/showcase/explosion-before.webp"
+                aria-label="A man walking away from an explosion"
+              ></video>
+              <video
                 class="result"
-                src="assets/showcase/explosion-pattern.webp"
-                alt="A man in a patterned jacket and cream trousers carrying a case"
-                loading="lazy"
-                decoding="async"
-              />
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/explosion-after.mp4"
+                poster="assets/showcase/explosion-pattern.webp"
+                aria-label="A man in a patterned jacket and cream trousers carrying a case"
+              ></video>
               <span class="tag">Original</span>
               <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
@@ -370,21 +387,27 @@
         <p>One image sets the look. A real performer drives every move.</p>
         <div class="pair">
           <figure>
-            <div class="player compare" data-still>
-              <img
+            <div class="player compare">
+              <video
                 class="original"
-                src="assets/showcase/hillside-before.webp"
-                alt="Dancers on a hillside"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/hillside-before.mp4"
+                poster="assets/showcase/hillside-before.webp"
+                aria-label="Dancers on a hillside"
+              ></video>
+              <video
                 class="result"
-                src="assets/showcase/hillside-after.webp"
-                alt="Dancers in pink rooster costumes"
-                loading="lazy"
-                decoding="async"
-              />
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/hillside-after.mp4"
+                poster="assets/showcase/hillside-after.webp"
+                aria-label="Dancers in pink rooster costumes"
+              ></video>
               <span class="tag">Original</span>
               <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
@@ -411,21 +434,27 @@
             <figcaption>One Character in Every Post</figcaption>
           </figure>
           <figure>
-            <div class="player compare" data-still>
-              <img
+            <div class="player compare">
+              <video
                 class="original"
-                src="assets/showcase/studio-before.webp"
-                alt="A dancer in a red jacket"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/studio-before.mp4"
+                poster="assets/showcase/studio-before.webp"
+                aria-label="A dancer in a red jacket"
+              ></video>
+              <video
                 class="result"
-                src="assets/showcase/studio-after.webp"
-                alt="The dancer in a floral costume"
-                loading="lazy"
-                decoding="async"
-              />
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/studio-after.mp4"
+                poster="assets/showcase/studio-after.webp"
+                aria-label="The dancer in a floral costume"
+              ></video>
               <span class="tag">Original</span>
               <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
@@ -465,21 +494,27 @@
         <p>Film once and test a different presenter in every version.</p>
         <div class="pair">
           <figure>
-            <div class="player compare" data-still>
-              <img
+            <div class="player compare">
+              <video
                 class="original"
-                src="assets/showcase/serum-before.webp"
-                alt="A presenter applying serum"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/serum-before.mp4"
+                poster="assets/showcase/serum-before.webp"
+                aria-label="A presenter showing a serum bottle"
+              ></video>
+              <video
                 class="result"
-                src="assets/showcase/serum-after.webp"
-                alt="A blonde presenter demonstrating the same serum"
-                loading="lazy"
-                decoding="async"
-              />
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/serum-after.mp4"
+                poster="assets/showcase/serum-after.webp"
+                aria-label="A blonde presenter demonstrating the same serum"
+              ></video>
               <span class="tag">Original</span>
               <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
@@ -506,21 +541,27 @@
             <figcaption>New Presenters on One Script</figcaption>
           </figure>
           <figure>
-            <div class="player compare" data-still>
-              <img
+            <div class="player compare">
+              <video
                 class="original"
-                src="assets/showcase/sprint-before.webp"
-                alt="A runner in white and orange"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/sprint-before.mp4"
+                poster="assets/showcase/sprint-before.webp"
+                aria-label="A runner in white and orange"
+              ></video>
+              <video
                 class="result"
-                src="assets/showcase/sprint-after.webp"
-                alt="The runner in green activewear"
-                loading="lazy"
-                decoding="async"
-              />
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/sprint-after.mp4"
+                poster="assets/showcase/sprint-after.webp"
+                aria-label="The runner in green activewear"
+              ></video>
               <span class="tag">Original</span>
               <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
@@ -563,21 +604,27 @@
         </p>
         <div class="pair">
           <figure>
-            <div class="player compare" data-still>
-              <img
+            <div class="player compare">
+              <video
                 class="original"
-                src="assets/showcase/singer-before.webp"
-                alt="A singer in front of a fire"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/singer-before.mp4"
+                poster="assets/showcase/singer-before.webp"
+                aria-label="A singer in front of a fire"
+              ></video>
+              <video
                 class="result"
-                src="assets/showcase/singer-after.webp"
-                alt="The singer in an orange sweater and heart-shaped glasses"
-                loading="lazy"
-                decoding="async"
-              />
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/singer-after.mp4"
+                poster="assets/showcase/singer-after.webp"
+                aria-label="The singer in an orange sweater and heart-shaped glasses"
+              ></video>
               <span class="tag">Original</span>
               <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
@@ -604,21 +651,27 @@
             <figcaption>A Whole New Cast for the Same Song</figcaption>
           </figure>
           <figure>
-            <div class="player compare" data-still>
-              <img
+            <div class="player compare">
+              <video
                 class="original"
-                src="assets/showcase/stage-before.webp"
-                alt="A performer in a silver dress"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/stage-before.mp4"
+                poster="assets/showcase/stage-before.webp"
+                aria-label="A performer in a silver dress"
+              ></video>
+              <video
                 class="result"
-                src="assets/showcase/stage-after.webp"
-                alt="The performer in a red stage suit"
-                loading="lazy"
-                decoding="async"
-              />
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/stage-after.mp4"
+                poster="assets/showcase/stage-after.webp"
+                aria-label="The performer in a red stage suit"
+              ></video>
               <span class="tag">Original</span>
               <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
@@ -661,21 +714,27 @@
         </p>
         <div class="pair">
           <figure>
-            <div class="player compare" data-still>
-              <img
+            <div class="player compare">
+              <video
                 class="original"
-                src="assets/showcase/duo-before.webp"
-                alt="Two actors talking"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/duo-before.mp4"
+                poster="assets/showcase/duo-before.webp"
+                aria-label="Two actors talking"
+              ></video>
+              <video
                 class="result"
-                src="assets/showcase/duo-after.webp"
-                alt="The same dialogue with two costumed characters"
-                loading="lazy"
-                decoding="async"
-              />
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/duo-after.mp4"
+                poster="assets/showcase/duo-after.webp"
+                aria-label="The same dialogue with two costumed characters"
+              ></video>
               <span class="tag">Original</span>
               <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
@@ -702,21 +761,27 @@
             <figcaption>A New Cast for a Dialogue Scene</figcaption>
           </figure>
           <figure>
-            <div class="player compare" data-still>
-              <img
+            <div class="player compare">
+              <video
                 class="original"
-                src="assets/showcase/hall-before.webp"
-                alt="A student in a school hallway"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/hall-before.mp4"
+                poster="assets/showcase/hall-before.webp"
+                aria-label="A student in a school hallway"
+              ></video>
+              <video
                 class="result"
-                src="assets/showcase/hall-after.webp"
-                alt="The student in a gold dress"
-                loading="lazy"
-                decoding="async"
-              />
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="assets/motion/hall-after.mp4"
+                poster="assets/showcase/hall-after.webp"
+                aria-label="The student in a gold dress"
+              ></video>
               <span class="tag">Original</span>
               <span class="tag after">Result</span>
               <div class="seam" aria-hidden="true"><span>‹ ›</span></div>
@@ -995,19 +1060,23 @@
                 <div class="lp-api-media">
                   <video
                     muted
+                    loop
                     playsinline
                     preload="none"
-                    src="assets/clip-5.mp4"
+                    data-src="assets/motion/api-costume.mp4"
                     poster="assets/showcase/api-costume.webp"
                     aria-label="A new lead for the same take"
-                    controls
                   ></video>
-                  <img
+                  <video
                     class="lp-api-original"
-                    src="assets/showcase/api-chair.webp"
-                    alt="Original actor seated in the chair"
-                    loading="lazy"
-                  />
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    data-src="assets/motion/api-chair.mp4"
+                    poster="assets/showcase/api-chair.webp"
+                    aria-label="Original actor seated in the chair"
+                  ></video>
                 </div>
                 <figcaption>A new lead for the same take</figcaption>
               </figure>
@@ -1015,19 +1084,23 @@
                 <div class="lp-api-media">
                   <video
                     muted
+                    loop
                     playsinline
                     preload="none"
-                    src="assets/clip-3.mp4"
+                    data-src="assets/motion/api-call.mp4"
                     poster="assets/showcase/api-call.webp"
                     aria-label="A new character on a video call"
-                    controls
                   ></video>
-                  <img
+                  <video
                     class="lp-api-original"
-                    src="assets/showcase/api-call-original.webp"
-                    alt="Original participant on the video call"
-                    loading="lazy"
-                  />
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    data-src="assets/motion/api-call-original.mp4"
+                    poster="assets/showcase/api-call-original.webp"
+                    aria-label="Original participant on the video call"
+                  ></video>
                 </div>
                 <figcaption>A new character on a video call</figcaption>
               </figure>
@@ -1035,19 +1108,23 @@
                 <div class="lp-api-media">
                   <video
                     muted
+                    loop
                     playsinline
                     preload="none"
-                    src="assets/clip-1.mp4"
+                    data-src="assets/motion/api-avatar.mp4"
                     poster="assets/showcase/api-avatar.webp"
                     aria-label="Streamer to anime avatar"
-                    controls
                   ></video>
-                  <img
+                  <video
                     class="lp-api-original"
-                    src="assets/showcase/api-avatar-original.webp"
-                    alt="Original streamer wearing headphones"
-                    loading="lazy"
-                  />
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    data-src="assets/motion/api-avatar-original.mp4"
+                    poster="assets/showcase/api-avatar-original.webp"
+                    aria-label="Original streamer wearing headphones"
+                  ></video>
                 </div>
                 <figcaption>Streamer to anime avatar</figcaption>
               </figure>
