@@ -29,6 +29,7 @@ body {
     sans-serif;
   color: var(--ink);
   background: var(--white);
+  -webkit-font-smoothing: antialiased;
 }
 button,
 a {
@@ -180,6 +181,9 @@ summary {
   background: var(--ink);
   color: var(--lime);
 }
+.home-header.fixed .home-button:hover img {
+  filter: invert(1);
+}
 .home-header .home-button:hover,
 .hero .home-button:hover {
   color: var(--ink);
@@ -225,7 +229,7 @@ h1 em {
 .hero .home-button,
 .home-header .home-button {
   min-height: 56px;
-  min-width: 237px;
+  min-width: 253px;
   padding-inline: 26px;
 }
 .player {
@@ -375,6 +379,12 @@ input[type="range"] {
   justify-content: space-between;
   gap: 24px;
 }
+/* Account for the browser's wider fallback glyph for the right arrow. */
+.lp-module-head .home-button,
+.lp-faq-head .home-button,
+.lp-api-actions .home-button {
+  padding-inline: 29.5px;
+}
 h2 {
   font-size: clamp(28px, 2.8vw, 36px);
   font-weight: 500;
@@ -446,9 +456,7 @@ figcaption {
 }
 .lp-tip strong {
   color: var(--ink);
-  background: var(--lime);
   padding: 0 4px;
-  border-radius: 3px;
 }
 .lp-api-card {
   background: var(--gray);
@@ -494,9 +502,6 @@ figcaption {
   bottom: 4.5%;
   border-radius: 8px;
   pointer-events: none;
-}
-.lp-api-cases figure:first-child .lp-api-original {
-  width: 27.11%;
 }
 .lp-api-media video[controls] ~ .lp-api-original {
   display: none;
@@ -558,11 +563,12 @@ details[open] span {
 }
 .lp-final {
   text-align: center;
+  background: var(--gray);
   padding: 120px var(--edge) 148px;
 }
 .lp-final h2 {
   font-size: clamp(42px, 4.5vw, 72px);
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
   font-weight: 700;
   line-height: 1.05;
   margin-bottom: 44px;
@@ -595,7 +601,7 @@ details[open] span {
 .home-footer-columns a {
   display: block;
   font-size: 14px;
-  margin-top: 16px;
+  padding-top: 16px;
   color: var(--muted);
 }
 .home-socials {
@@ -652,8 +658,13 @@ details[open] span {
   .home-header .home-button {
     min-width: 0;
     min-height: 46px;
-    padding: 10px 18px;
+    padding: 10px 14px;
+    gap: 6px;
     font-size: 15px;
+  }
+  .home-header .home-button img {
+    width: 17px;
+    height: 17px;
   }
   .lp-brand img {
     width: clamp(132px, 15vw, 152px);
@@ -798,7 +809,8 @@ details[open] span {
   .home-header .home-button {
     font-size: 14px;
     min-height: 38px;
-    padding: 6px 14px;
+    padding: 6px 10px;
+    gap: 4px;
   }
   .lp-header-actions {
     margin-left: 4px;
@@ -957,6 +969,7 @@ details[open] span {
 .reference:is(:hover, :focus-visible, [aria-label^="Pause"]):after {
   opacity: 1;
 }
+#examples figure:last-child .compare,
 #drama figure:first-child .compare {
   border-radius: 16px;
 }

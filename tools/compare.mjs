@@ -15,7 +15,7 @@ try {
     viewport: { width: design.width, height: 1080 },
     reducedMotion: "reduce",
   });
-  await page.goto(url);
+  await page.goto(url, { timeout: 60000 });
   const view = await page.evaluate(async (keys) => {
     await document.fonts.ready;
     const palette = Object.fromEntries(
@@ -36,7 +36,45 @@ try {
         .querySelectorAll("[hidden],.lp-language-short")
         .forEach((n) => n.remove());
       content.querySelectorAll("br").forEach((n) => n.replaceWith(" "));
-      return { y, height, copy: content.textContent };
+      const collect = (selector, measure) =>
+        [...el.querySelectorAll(selector)].map(measure);
+      const background = (node) => {
+        const color = getComputedStyle(node).backgroundColor;
+        return color.startsWith("rgb(")
+          ? color.slice(4, -1).replaceAll(" ", "")
+          : null;
+      };
+      const box = (node) => {
+        const rect = node.getBoundingClientRect();
+        return [
+          // Figma sections span the artboard, even when the web content is centered.
+          rect.x,
+          rect.y - y,
+          rect.width,
+          rect.height,
+          parseFloat(getComputedStyle(node).borderTopLeftRadius),
+        ];
+      };
+      const style = {
+        background: background(el),
+        buttons: collect(".home-button, .home-footer-columns a", (node) => {
+          const img = node.querySelector("img");
+          return [...box(node), img?.naturalWidth ? img.width : 0];
+        }),
+        players: collect(".compare", box),
+        previews: collect(".lp-api-media video, .lp-api-original", box),
+        tips: collect(".lp-tip strong", background),
+        headings: collect("h1, h2", (node) => {
+          const css = getComputedStyle(node);
+          return [
+            parseFloat(css.fontSize),
+            Number(css.fontWeight),
+            parseFloat(css.letterSpacing) || 0,
+            parseFloat(css.lineHeight),
+          ];
+        }).filter(([size]) => size >= 32),
+      };
+      return { y, height, copy: content.textContent, style };
     });
     const examples = [...document.querySelectorAll("main > .block")].map(
       (section) =>
@@ -148,6 +186,30 @@ try {
     }
     for (const key of ["y", "height"])
       if (Math.abs(w[key] - d[key]) > 2) error(d.name, key, d[key], w[key]);
+    if (d.style) {
+      for (const key of ["background", "tips"])
+        if (JSON.stringify(w.style[key]) !== JSON.stringify(d.style[key]))
+          error(d.name, key, d.style[key], w.style[key]);
+      for (const key of ["buttons", "players", "previews", "headings"]) {
+        const expected = d.style[key],
+          actual = w.style[key];
+        const tolerance = key === "headings" ? 0.05 : 2;
+        if (expected.length !== actual.length)
+          error(d.name, key, "count", expected.length, actual.length);
+        expected.forEach((row, index) => {
+          const values = actual[index];
+          if (
+            !values ||
+            row.some(
+              (v, j) =>
+                !Number.isFinite(values[j]) ||
+                Math.abs(v - values[j]) > tolerance,
+            )
+          )
+            error(d.name, key, index, row, values);
+        });
+      }
+    }
     const src = normalize(d.copy),
       dest = normalize(w.copy);
     if (src !== dest) {
