@@ -110,6 +110,7 @@ function bindCarousel(hero) {
   const videos = [active, ...scenes];
   videos.forEach(prepareScene);
   const interval = 2;
+  const frame = 1 / 24;
   let inView = false;
   let timer;
   let generation = 0;
@@ -156,18 +157,48 @@ function bindCarousel(hero) {
     );
   }
 
-  // Keep playing the visible clip while the selection loads or seeks. Swap
-  // both layers in one paint so a slow request cannot expose an old poster.
-  function reveal(video, request) {
-    if (request !== generation || video !== active || video === visible) return;
-    if (video.seeking || video.readyState < 2) {
-      video.addEventListener(
-        video.seeking ? "seeked" : "canplay",
-        () => reveal(video, request),
-        { once: true },
-      );
-      return;
+  // A seek changes currentTime before the compositor replaces frame zero.
+  // Keep the outgoing video live until a frame on the shared clock is ready.
+  function waitForFrame(video, request) {
+    const pending = () =>
+      request === generation && video === active && video !== visible;
+    function check(mediaTime) {
+      if (!pending() || video.seeking || video.readyState < 2) return;
+      const target = position() % video.duration;
+      if (Math.abs(video.currentTime - target) > 3 * frame) {
+        align(video);
+        return;
+      }
+      if (mediaTime < frame / 2 || Math.abs(mediaTime - target) > 3 * frame)
+        return;
+      reveal(video);
     }
+
+    // Some browsers suppress frame callbacks for transparent video layers.
+    // In that case, require playback to advance after the last seek.
+    let previous = video.currentTime;
+    let fallbackFrame;
+    function fallback() {
+      if (!pending()) return;
+      if (video.seeking || video.currentTime < previous)
+        previous = video.currentTime;
+      if (video.currentTime - previous >= 2 * frame) check(video.currentTime);
+      if (pending()) fallbackFrame = requestAnimationFrame(fallback);
+    }
+    if (!video.requestVideoFrameCallback) return requestAnimationFrame(fallback);
+    let timeout = setTimeout(fallback, 180);
+    function onFrame(_, metadata) {
+      clearTimeout(timeout);
+      cancelAnimationFrame(fallbackFrame);
+      check(metadata.mediaTime);
+      if (!pending()) return;
+      timeout = setTimeout(fallback, 180);
+      video.requestVideoFrameCallback(onFrame);
+    }
+    video.requestVideoFrameCallback(onFrame);
+  }
+
+  function reveal(video) {
     visible.classList.remove("is-active");
     visible.pause();
     video.classList.add("is-active");
@@ -206,9 +237,7 @@ function bindCarousel(hero) {
     if (startedAt === null) startedAt = performance.now();
     else align(video);
     if (video === visible) return queueSwitch();
-    // Hidden video layers may not receive a presentation callback. Once play()
-    // resolves, reveal checks that the seek has finished and a frame is decoded.
-    requestAnimationFrame(() => reveal(video, request));
+    waitForFrame(video, request);
   }
 
   function show(index, automatic = false) {
@@ -229,12 +258,20 @@ function bindCarousel(hero) {
       // A deliberate selection still shows a paused frame with motion reduced.
       const video = active;
       const request = generation;
-      if (video.readyState >= 2) reveal(video, request);
-      else {
-        video.addEventListener("loadeddata", () => reveal(video, request), { once: true });
-        video.preload = "auto";
-        if (!video.src) video.src = video.dataset.video;
+      function cue() {
+        if (request !== generation || video === visible) return;
+        const target = Math.max(2 * frame, position() % video.duration);
+        if (Math.abs(video.currentTime - target) > 0.001) video.currentTime = target;
+        if (video.seeking || video.readyState < 2) {
+          video.addEventListener(video.seeking ? "seeked" : "loadeddata", cue, {
+            once: true,
+          });
+        } else reveal(video);
       }
+      video.preload = "auto";
+      if (!video.src) video.src = video.dataset.video;
+      if (video.readyState >= 1) cue();
+      else video.addEventListener("loadedmetadata", cue, { once: true });
     }
   }
 
