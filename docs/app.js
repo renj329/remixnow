@@ -109,14 +109,15 @@ function bindCarousel(hero) {
   let visible = active;
   const videos = [active, ...scenes];
   videos.forEach(prepareScene);
-  const interval = 2;
+  // The intro uses one slot but is not part of the repeating character set.
+  let interval;
   const frame = 1 / 24;
   let inView = false;
   let timer;
   let generation = 0;
   let elapsed = 0;
   let startedAt = null;
-  let deadline = interval;
+  let deadline = null;
 
   // One clock for all five clips. Only time spent on the visible hero counts.
   function position() {
@@ -135,6 +136,8 @@ function bindCarousel(hero) {
   }
   for (const video of videos) {
     video.addEventListener("loadedmetadata", () => {
+      if (Number.isFinite(video.duration) && video.duration > 0)
+        interval ??= video.duration / scenes.length;
       // A cold clip can become current while its first request is in flight.
       if (reduced.matches) return;
       const preload = deadline !== null && video === nextScene() && video !== visible;
@@ -144,6 +147,8 @@ function bindCarousel(hero) {
 
   function queueSwitch() {
     clearTimeout(timer);
+    if (!interval) return;
+    deadline ??= position() + interval;
     const upcoming = nextScene();
     if (!upcoming.src) {
       upcoming.preload = "auto";
@@ -228,8 +233,8 @@ function bindCarousel(hero) {
       // A failed or blocked clip must not replace a working frame.
       if (request === generation) {
         startedAt ??= performance.now();
-        deadline ??= position() + interval;
-        queueSwitch();
+        if (interval) queueSwitch();
+        else if (current === -1) show(0);
       }
       return;
     }
@@ -241,10 +246,10 @@ function bindCarousel(hero) {
   }
 
   function show(index, automatic = false) {
-    // A click gives the selected character two seconds without rewinding.
+    // A click gives the selected character one full slot without rewinding.
     const now = position();
     if (automatic) deadline = (now < deadline + interval ? deadline : now) + interval;
-    else deadline = scenes[index] === visible ? now + interval : null;
+    else deadline = scenes[index] === visible && interval ? now + interval : null;
     if (index !== current) {
       if (active !== visible) active.pause();
       active = scenes[index];
