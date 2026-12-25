@@ -924,7 +924,6 @@ details[open] span {
   overflow: hidden;
 }
 .film-scene,
-.film-cover img,
 .film-cover video,
 .film-cover canvas {
   position: absolute;
@@ -935,17 +934,12 @@ details[open] span {
   object-position: 72% 28%;
 }
 .film-scene,
-.film-scene:not(.is-playing) video,
-.film-cover > img:not(.is-active) {
+.film-cover > video:not(.is-active) {
   opacity: 0;
-}
-.film-scene:has(.is-previous) {
-  opacity: 1;
 }
 .film-scene:has(.is-active) {
   z-index: 1;
   opacity: 1;
-  transition: opacity 0.3s ease-in-out;
 }
 .film-scene canvas:first-of-type {
   opacity: var(--soft, 0);
@@ -1026,10 +1020,10 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 @media (max-width: 900px) {
-  .film-cover :is(img, video, canvas) {
+  .film-cover :is(video, canvas) {
     object-position: 86% 50%;
   }
-  .film-scene.is-playing :is(video, canvas) {
+  .film-scene:is(.is-playing, :has(video[id])) :is(video, canvas) {
     object-position: 65% 50%;
   }
   .film-cover:after {
@@ -1049,7 +1043,7 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 @media (max-width: 600px) {
-  .film-cover :is(img, video, canvas) {
+  .film-cover :is(video, canvas) {
     object-position: 79% 50%;
   }
 }

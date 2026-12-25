@@ -80,15 +80,16 @@ try {
           .length,
     );
     const intro = document.querySelector(".film-intro.is-active");
-    const scenes = [...document.querySelectorAll(".film-cover img[id]")];
+    const scenes = [...document.querySelectorAll(".film-cover video[id]")];
     const buttons = [...document.querySelectorAll(".lp-gift")];
     const carouselReady =
-      intro?.naturalWidth > 0 &&
+      intro?.dataset.video &&
+      !document.querySelector(".film-cover img") &&
       scenes.length === 4 &&
       buttons.length === 4 &&
       scenes.every(
         (scene, i) =>
-          scene.naturalWidth &&
+          scene.dataset.video && !scene.poster &&
           buttons[i].getAttribute("aria-controls") === scene.id &&
           buttons[i].getAttribute("aria-pressed") ===
             String(scene.classList.contains("is-active")),
@@ -165,7 +166,7 @@ try {
   if (view.videoCount !== 31)
     error("Expected 5 hero clips, 20 comparison clips and 6 developer clips", view.videoCount);
   if (!view.carouselReady)
-    error("Check the opening shot, four hero images and avatar controls");
+    error("Check the opening shot, four poster-free hero videos and avatar controls");
   if (!view.headerOutside) error("Developer header must sit above the card");
   if (view.previewsReady.length !== 3 || !view.previewsReady.every(Boolean))
     error("Check developer posters and bottom-right original images");

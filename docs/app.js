@@ -87,16 +87,12 @@ function bindNavigation() {
 bindNavigation();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-// Keep the original image visible until the first playable frame. Only the
-// current scene plays, and its soft layers follow the same video frame.
-function prepareScene(image) {
+// Build the scroll blur from decoded frames only, never from still images.
+function prepareScene(video) {
   const scene = document.createElement("div");
   scene.className = "film-scene";
-  image.replaceWith(scene);
-  scene.append(image);
-  const video = document.createElement("video");
-  video.muted = video.loop = video.playsInline = true;
-  video.preload = "none";
+  video.replaceWith(scene);
+  video.muted = true;
   scene.append(video);
 
   const layers = [320, 128].map((width) => {
@@ -106,32 +102,25 @@ function prepareScene(image) {
     scene.append(layer);
     return layer.getContext("2d");
   });
-  function paint(source) {
+  function paint() {
     for (const ctx of layers) {
       if (!ctx) continue;
       const { width, height } = ctx.canvas;
       ctx.clearRect(0, 0, width, height);
       if ("filter" in ctx) {
         ctx.filter = "blur(1px)";
-        ctx.drawImage(source, 0, 0, width, height);
+        ctx.drawImage(video, 0, 0, width, height);
       } else {
         // WebKit without canvas filters can interpolate a smaller frame.
-        ctx.drawImage(source, 0, 0, width / 2, height / 2);
+        ctx.drawImage(video, 0, 0, width / 2, height / 2);
         ctx.drawImage(ctx.canvas, 0, 0, width / 2, height / 2, 0, 0, width, height);
       }
     }
   }
-  function paintPoster() {
-    if (!scene.classList.contains("is-playing") && image.naturalWidth)
-      paint(image);
-  }
-  if (image.complete) paintPoster();
-  else image.addEventListener("load", paintPoster, { once: true });
-
   const cover = scene.parentElement;
   function update() {
     if (video.readyState >= 2 && +cover.style.getPropertyValue("--soft"))
-      paint(video);
+      paint();
   }
   if (video.requestVideoFrameCallback) {
     function onFrame() {
@@ -144,11 +133,7 @@ function prepareScene(image) {
     scene.classList.add("is-playing");
     update();
   });
-  video.addEventListener("error", () => {
-    scene.classList.remove("is-playing");
-    paintPoster();
-  });
-  return video;
+  video.addEventListener("seeked", update);
 }
 
 function bindCarousel(hero) {
@@ -159,13 +144,13 @@ function bindCarousel(hero) {
   // The original shot opens the page once, then the four characters loop.
   let current = -1;
   let active = hero.querySelector(".film-intro");
-  const videos = new Map(
-    [active, ...scenes].map((img) => [img, prepareScene(img)]),
-  );
+  let visible = active;
+  const videos = [active, ...scenes];
+  videos.forEach(prepareScene);
   const interval = 2;
   let inView = false;
   let timer;
-  let pending = 0;
+  let generation = 0;
   let elapsed = 0;
   let startedAt = null;
   let deadline = interval;
@@ -178,95 +163,115 @@ function bindCarousel(hero) {
   function nextScene() {
     return scenes[(current + 1) % scenes.length];
   }
-  function align(image) {
-    const video = videos.get(image);
+  function align(video) {
     if (!Number.isFinite(video.duration) || !video.duration) return;
-    const time = image === active ? position() : deadline;
+    const time = video === active ? position() : deadline;
     const target = time % video.duration;
     // Avoid another seek for drift smaller than one frame.
     if (Math.abs(video.currentTime - target) > 0.04) video.currentTime = target;
   }
-  for (const [image, video] of videos) {
+  for (const video of videos) {
     video.addEventListener("loadedmetadata", () => {
       // A cold clip can become current while its first request is in flight.
-      if (image === active || image === nextScene()) align(image);
+      if (!reduced.matches && (video === active || video === nextScene()))
+        align(video);
     });
   }
 
   function queueSwitch() {
     clearTimeout(timer);
-    const next = nextScene();
-    const upcoming = videos.get(next);
+    const upcoming = nextScene();
     if (!upcoming.src) {
       upcoming.preload = "auto";
-      upcoming.src = next.dataset.video;
+      upcoming.src = upcoming.dataset.video;
     }
-    // Decode the frame needed at the next boundary before the crossfade.
-    align(next);
+    // Pre-seek without exposing this clip while it is buffering.
+    if (upcoming !== visible) align(upcoming);
     timer = setTimeout(
       () => show((current + 1) % scenes.length, true),
       Math.max(0, deadline - position()) * 1000,
     );
   }
 
+  // Keep playing the visible clip while the selection loads or seeks. Swap
+  // both layers in one paint so a slow request cannot expose an old poster.
+  function reveal(video, request) {
+    if (request !== generation || video !== active || video === visible) return;
+    if (video.seeking || video.readyState < 2) {
+      video.addEventListener(
+        video.seeking ? "seeked" : "canplay",
+        () => reveal(video, request),
+        { once: true },
+      );
+      return;
+    }
+    visible.classList.remove("is-active");
+    visible.pause();
+    video.classList.add("is-active");
+    visible = video;
+  }
+
   async function schedule() {
+    const request = ++generation;
     clearTimeout(timer);
-    const video = videos.get(active);
     if (!inView || document.hidden || reduced.matches) {
       elapsed = position();
       startedAt = null;
-      video.pause();
+      for (const clip of videos) clip.pause();
       return;
     }
-    if (!video.src) video.src = active.dataset.video;
-    align(active);
-    const playback = video.play();
+    const video = active;
+    if (!video.src) video.src = video.dataset.video;
+    align(video);
     if (startedAt !== null) queueSwitch();
     try {
-      await playback;
+      await video.play();
     } catch {
-      if (video.paused && videos.get(active) === video)
-        video.parentElement.classList.remove("is-playing");
-    }
-    if (videos.get(active) !== video || !inView || document.hidden || reduced.matches)
+      // A failed or blocked clip must not replace a working frame.
+      if (request === generation && startedAt === null) {
+        startedAt = performance.now();
+        queueSwitch();
+      }
       return;
+    }
+    if (request !== generation) return;
     if (startedAt === null) {
-      // Exclude initial buffering from the opening shot's two seconds.
       startedAt = performance.now();
       queueSwitch();
-    } else if (!video.paused) {
-      align(active);
+    } else {
+      align(video);
     }
+    if (video === visible) return;
+    const commit = () => reveal(video, request);
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(commit);
+    else if (video.seeking) video.addEventListener("seeked", commit, { once: true });
+    else requestAnimationFrame(commit);
   }
 
-  async function show(index, automatic = false) {
-    const request = ++pending;
-    clearTimeout(timer);
-    const next = scenes[index];
-    if (!next.complete) {
-      try {
-        await next.decode();
-      } catch {
-        // The video can still play if its fallback image is unavailable.
-      }
-    }
-    if (request !== pending) return;
+  function show(index, automatic = false) {
     // A click gives the selected character two seconds without rewinding.
     const now = position();
     deadline = (automatic && now < deadline + interval ? deadline : now) + interval;
     if (index !== current) {
-      videos.get(active).pause();
-      // Keep an opaque background under the incoming scene throughout the fade.
-      hero.querySelector(".is-previous")?.classList.remove("is-previous");
-      active.classList.replace("is-active", "is-previous");
-      next.classList.add("is-active");
-      active = next;
+      if (active !== visible) active.pause();
+      active = scenes[index];
+      current = index;
       buttons.forEach((button, i) =>
         button.setAttribute("aria-pressed", String(i === index)),
       );
-      current = index;
     }
     schedule();
+    if (reduced.matches && active !== visible) {
+      // A deliberate selection still shows a paused frame with motion reduced.
+      const video = active;
+      const request = generation;
+      if (video.readyState >= 2) reveal(video, request);
+      else {
+        video.addEventListener("loadeddata", () => reveal(video, request), { once: true });
+        video.preload = "auto";
+        if (!video.src) video.src = video.dataset.video;
+      }
+    }
   }
 
   buttons.forEach((button, i) =>
