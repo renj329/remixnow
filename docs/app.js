@@ -173,8 +173,9 @@ function bindCarousel(hero) {
   for (const video of videos) {
     video.addEventListener("loadedmetadata", () => {
       // A cold clip can become current while its first request is in flight.
-      if (!reduced.matches && (video === active || video === nextScene()))
-        align(video);
+      if (reduced.matches) return;
+      const preload = deadline !== null && video === nextScene() && video !== visible;
+      if (video === active || preload) align(video);
     });
   }
 
@@ -209,6 +210,11 @@ function bindCarousel(hero) {
     visible.pause();
     video.classList.add("is-active");
     visible = video;
+    if (deadline === null) {
+      // Give a manually selected clip two full seconds even on a cold load.
+      deadline = position() + interval;
+      if (startedAt !== null) queueSwitch();
+    }
   }
 
   async function schedule() {
@@ -223,13 +229,14 @@ function bindCarousel(hero) {
     const video = active;
     if (!video.src) video.src = video.dataset.video;
     align(video);
-    if (startedAt !== null) queueSwitch();
+    if (startedAt !== null && deadline !== null) queueSwitch();
     try {
       await video.play();
     } catch {
       // A failed or blocked clip must not replace a working frame.
-      if (request === generation && startedAt === null) {
-        startedAt = performance.now();
+      if (request === generation) {
+        startedAt ??= performance.now();
+        deadline ??= position() + interval;
         queueSwitch();
       }
       return;
@@ -237,7 +244,7 @@ function bindCarousel(hero) {
     if (request !== generation) return;
     if (startedAt === null) {
       startedAt = performance.now();
-      queueSwitch();
+      if (deadline !== null) queueSwitch();
     } else {
       align(video);
     }
@@ -251,7 +258,8 @@ function bindCarousel(hero) {
   function show(index, automatic = false) {
     // A click gives the selected character two seconds without rewinding.
     const now = position();
-    deadline = (automatic && now < deadline + interval ? deadline : now) + interval;
+    if (automatic) deadline = (now < deadline + interval ? deadline : now) + interval;
+    else deadline = scenes[index] === visible ? now + interval : null;
     if (index !== current) {
       if (active !== visible) active.pause();
       active = scenes[index];
