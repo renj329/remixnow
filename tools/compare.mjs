@@ -79,17 +79,21 @@ try {
         section.querySelectorAll(".pair > figure .compare input[type=range]")
           .length,
     );
-    const intro = document.querySelector(".film-intro.is-active");
-    const scenes = [...document.querySelectorAll(".film-cover video[id]")];
+    const roles = ["intro", "sunglasses", "puppet", "braids"];
+    const scenes = [...document.querySelectorAll(".film-cover video")];
     const buttons = [...document.querySelectorAll(".lp-gift")];
     const carouselReady =
-      intro?.dataset.video &&
+      scenes[0]?.classList.contains("is-active") &&
       !document.querySelector(".film-cover img") &&
       scenes.length === 4 &&
       buttons.length === 4 &&
       scenes.every(
         (scene, i) =>
-          scene.dataset.video && !scene.poster &&
+          scene.id === "scene-" + roles[i] &&
+          scene.dataset.video?.split("?")[0] === "assets/motion/" + scene.id + ".mp4" &&
+          (i === 0 || !scene.poster) &&
+          buttons[i].querySelector("img")?.getAttribute("src") ===
+            "assets/showcase/character-" + (i === 0 ? "original" : roles[i]) + ".webp" &&
           buttons[i].getAttribute("aria-controls") === scene.id &&
           buttons[i].getAttribute("aria-pressed") ===
             String(scene.classList.contains("is-active")),
@@ -163,10 +167,10 @@ try {
   }
   if (view.sections.length !== design.sections.length)
     error("Section count differs");
-  if (view.videoCount !== 31)
-    error("Expected 5 hero clips, 20 comparison clips and 6 developer clips", view.videoCount);
+  if (view.videoCount !== 30)
+    error("Expected 4 hero clips, 20 comparison clips and 6 developer clips", view.videoCount);
   if (!view.carouselReady)
-    error("Check the opening shot, four poster-free hero videos and avatar controls");
+    error("Check the four hero videos, avatar order and selected character");
   if (!view.headerOutside) error("Developer header must sit above the card");
   if (view.previewsReady.length !== 3 || !view.previewsReady.every(Boolean))
     error("Check developer posters and bottom-right original images");

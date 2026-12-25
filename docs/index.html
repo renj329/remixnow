@@ -35,8 +35,8 @@
     />
 
     <link rel="icon" href="assets/mark.svg" />
-    <link rel="stylesheet" href="style.css?v=1c61a4a775" />
-    <script src="app.js?v=40745bd207" defer></script>
+    <link rel="stylesheet" href="style.css?v=7defd7a835" />
+    <script src="app.js?v=116b7ecfa0" defer></script>
   </head>
   <body id="top">
     <a class="lp-skip" href="#main">Skip to Content</a>
@@ -167,6 +167,7 @@
       <section class="hero">
         <div class="film-cover" aria-hidden="true">
           <video
+            id="scene-intro"
             class="film-intro is-active"
             poster="assets/showcase/scene-intro.webp"
             data-video="assets/motion/scene-intro.mp4"
@@ -178,14 +179,6 @@
           <video
             id="scene-sunglasses"
             data-video="assets/motion/scene-sunglasses.mp4"
-            muted
-            loop
-            playsinline
-            preload="none"
-          ></video>
-          <video
-            id="scene-blonde"
-            data-video="assets/motion/scene-blonde.mp4"
             muted
             loop
             playsinline
@@ -218,12 +211,12 @@
             <button
               class="lp-gift"
               type="button"
-              aria-pressed="false"
-              aria-controls="scene-sunglasses"
+              aria-pressed="true"
+              aria-controls="scene-intro"
             >
               <img
-                src="assets/showcase/character-sunglasses.webp"
-                alt="Pink sunglasses"
+                src="assets/showcase/character-original.webp"
+                alt="Original man"
                 width="72"
                 height="72"
               />
@@ -232,11 +225,11 @@
               class="lp-gift"
               type="button"
               aria-pressed="false"
-              aria-controls="scene-blonde"
+              aria-controls="scene-sunglasses"
             >
               <img
-                src="assets/showcase/character-blonde.webp"
-                alt="Blonde curls"
+                src="assets/showcase/character-sunglasses.webp"
+                alt="Pink sunglasses"
                 width="72"
                 height="72"
               />

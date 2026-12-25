@@ -93,9 +93,10 @@ function prepareScene(video) {
   video.replaceWith(scene);
   video.muted = true;
   scene.append(video);
-  video.addEventListener("playing", () => scene.classList.add("is-playing"), {
-    once: true,
-  });
+  video.addEventListener("playing", () => {
+    video.removeAttribute("poster");
+    scene.classList.add("is-playing");
+  }, { once: true });
 }
 
 function bindCarousel(hero) {
@@ -103,13 +104,10 @@ function bindCarousel(hero) {
   const scenes = buttons.map((button) =>
     document.getElementById(button.getAttribute("aria-controls")),
   );
-  // The original shot opens the page once, then the four characters loop.
-  let current = -1;
-  let active = hero.querySelector(".film-intro");
+  let current = 0;
+  let active = scenes[current];
   let visible = active;
-  const videos = [active, ...scenes];
-  videos.forEach(prepareScene);
-  // Split the shared duration across the opening shot and all four characters.
+  scenes.forEach(prepareScene);
   let interval;
   const frame = 1 / 24;
   let inView = false;
@@ -119,7 +117,7 @@ function bindCarousel(hero) {
   let startedAt = null;
   let deadline = null;
 
-  // One clock for all five clips. Only time spent on the visible hero counts.
+  // One clock for all clips. Only time spent on the visible hero counts.
   function position() {
     if (startedAt === null) return elapsed;
     return elapsed + (performance.now() - startedAt) / 1000;
@@ -134,10 +132,10 @@ function bindCarousel(hero) {
     // Avoid another seek for drift smaller than one frame.
     if (Math.abs(video.currentTime - target) > 0.04) video.currentTime = target;
   }
-  for (const video of videos) {
+  for (const video of scenes) {
     video.addEventListener("loadedmetadata", () => {
       if (Number.isFinite(video.duration) && video.duration > 0)
-        interval ??= video.duration / videos.length;
+        interval ??= video.duration / scenes.length;
       // A cold clip can become current while its first request is in flight.
       if (reduced.matches) return;
       const preload = deadline !== null && video === nextScene() && video !== visible;
@@ -221,7 +219,7 @@ function bindCarousel(hero) {
     if (!inView || document.hidden || reduced.matches) {
       elapsed = position();
       startedAt = null;
-      for (const clip of videos) clip.pause();
+      for (const clip of scenes) clip.pause();
       return;
     }
     const video = active;
@@ -234,7 +232,7 @@ function bindCarousel(hero) {
       if (request === generation) {
         startedAt ??= performance.now();
         if (interval) queueSwitch();
-        else if (current === -1) show(0);
+        else if (current + 1 < scenes.length) show(current + 1);
       }
       return;
     }

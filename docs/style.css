@@ -357,7 +357,6 @@ input[type="range"] {
   outline: 3px solid #ffffff80;
   background: var(--white);
 }
-.hero:has(.film-intro.is-active) .lp-gift:first-child img,
 .lp-gift[aria-pressed="true"] img {
   outline: 3px solid var(--lime);
 }
