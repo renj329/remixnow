@@ -130,7 +130,7 @@ summary {
 }
 .home-product-dropdown {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 16px);
   min-width: 154px;
   padding: 8px;
   left: 0;
@@ -924,8 +924,7 @@ details[open] span {
   overflow: hidden;
 }
 .film-scene,
-.film-cover video,
-.film-cover canvas {
+.film-cover video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -940,12 +939,6 @@ details[open] span {
 .film-scene:has(.is-active) {
   z-index: 1;
   opacity: 1;
-}
-.film-scene canvas:first-of-type {
-  opacity: var(--soft, 0);
-}
-.film-scene canvas:last-of-type {
-  opacity: var(--deep, 0);
 }
 .film-cover:after {
   z-index: 2;
@@ -1020,10 +1013,10 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 @media (max-width: 900px) {
-  .film-cover :is(video, canvas) {
+  .film-cover video {
     object-position: 86% 50%;
   }
-  .film-scene:is(.is-playing, :has(video[id])) :is(video, canvas) {
+  .film-scene:is(.is-playing, :has(video[id])) video {
     object-position: 65% 50%;
   }
   .film-cover:after {
@@ -1043,7 +1036,7 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 @media (max-width: 600px) {
-  .film-cover :is(video, canvas) {
+  .film-cover video {
     object-position: 79% 50%;
   }
 }
@@ -1091,7 +1084,15 @@ input[type="range"]::-moz-range-thumb {
     transform: translateY(-12px);
   }
 }
-.home-product-dropdown,
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.home-product-dropdown {
+  animation: dropdown-in 0.18s ease-out;
+}
 .home-navigation.is-open {
   animation: nav-in 0.18s ease-out;
 }
@@ -1124,9 +1125,6 @@ summary span {
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
-  }
-  .film-scene:has(.is-active) canvas {
-    will-change: opacity;
   }
   .lp-hero-copy {
     will-change: filter, opacity;

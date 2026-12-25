@@ -87,53 +87,15 @@ function bindNavigation() {
 bindNavigation();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-// Build the scroll blur from decoded frames only, never from still images.
 function prepareScene(video) {
   const scene = document.createElement("div");
   scene.className = "film-scene";
   video.replaceWith(scene);
   video.muted = true;
   scene.append(video);
-
-  const layers = [320, 128].map((width) => {
-    const layer = document.createElement("canvas");
-    layer.width = width;
-    layer.height = (width * 9) / 16;
-    scene.append(layer);
-    return layer.getContext("2d");
+  video.addEventListener("playing", () => scene.classList.add("is-playing"), {
+    once: true,
   });
-  function paint() {
-    for (const ctx of layers) {
-      if (!ctx) continue;
-      const { width, height } = ctx.canvas;
-      ctx.clearRect(0, 0, width, height);
-      if ("filter" in ctx) {
-        ctx.filter = "blur(1px)";
-        ctx.drawImage(video, 0, 0, width, height);
-      } else {
-        // WebKit without canvas filters can interpolate a smaller frame.
-        ctx.drawImage(video, 0, 0, width / 2, height / 2);
-        ctx.drawImage(ctx.canvas, 0, 0, width / 2, height / 2, 0, 0, width, height);
-      }
-    }
-  }
-  const cover = scene.parentElement;
-  function update() {
-    if (video.readyState >= 2 && +cover.style.getPropertyValue("--soft"))
-      paint();
-  }
-  if (video.requestVideoFrameCallback) {
-    function onFrame() {
-      update();
-      video.requestVideoFrameCallback(onFrame);
-    }
-    video.requestVideoFrameCallback(onFrame);
-  } else video.addEventListener("timeupdate", update);
-  video.addEventListener("playing", () => {
-    scene.classList.add("is-playing");
-    update();
-  });
-  video.addEventListener("seeked", update);
 }
 
 function bindCarousel(hero) {
@@ -210,11 +172,11 @@ function bindCarousel(hero) {
     visible.pause();
     video.classList.add("is-active");
     visible = video;
-    if (deadline === null) {
-      // Give a manually selected clip two full seconds even on a cold load.
-      deadline = position() + interval;
-      if (startedAt !== null) queueSwitch();
-    }
+    // A slow load must not skip a character. Keep the original cadence unless
+    // the slot already elapsed or the user selected this clip manually.
+    const now = position();
+    if (deadline === null || deadline <= now) deadline = now + interval;
+    if (startedAt !== null) queueSwitch();
   }
 
   async function schedule() {
@@ -229,7 +191,6 @@ function bindCarousel(hero) {
     const video = active;
     if (!video.src) video.src = video.dataset.video;
     align(video);
-    if (startedAt !== null && deadline !== null) queueSwitch();
     try {
       await video.play();
     } catch {
@@ -242,17 +203,12 @@ function bindCarousel(hero) {
       return;
     }
     if (request !== generation) return;
-    if (startedAt === null) {
-      startedAt = performance.now();
-      if (deadline !== null) queueSwitch();
-    } else {
-      align(video);
-    }
-    if (video === visible) return;
-    const commit = () => reveal(video, request);
-    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(commit);
-    else if (video.seeking) video.addEventListener("seeked", commit, { once: true });
-    else requestAnimationFrame(commit);
+    if (startedAt === null) startedAt = performance.now();
+    else align(video);
+    if (video === visible) return queueSwitch();
+    // Hidden video layers may not receive a presentation callback. Once play()
+    // resolves, reveal checks that the seek has finished and a frame is decoded.
+    requestAnimationFrame(() => reveal(video, request));
   }
 
   function show(index, automatic = false) {
@@ -418,7 +374,7 @@ function bindScrollMotion() {
   const cover = hero.querySelector(".film-cover");
   const copy = hero.querySelector(".lp-hero-copy");
   const compact = matchMedia("(max-width: 900px)");
-  let heroHeight, progress;
+  let heroHeight, shortSide, progress;
   const selectors = [
     ".lp-module-head",
     ".block > p",
@@ -443,38 +399,41 @@ function bindScrollMotion() {
     return t * t * (3 - 2 * t);
   };
   function renderHero(scroll, elapsed) {
-    const target = reduced.matches
-      ? 0
-      : Math.min(0.48, Math.max(0, scroll / heroHeight));
+    const inset = compact.matches ? 60 : 40;
+    const span = heroHeight - inset;
+    const end = inset + 32 + span * 0.42;
+    const target = reduced.matches ? 0 : Math.min(end, Math.max(0, scroll));
     if (progress === target) return false;
     // Ease wheel steps without changing native scrolling or queuing transitions.
     const snap =
       progress == null ||
       reduced.matches ||
       scroll >= heroHeight ||
-      Math.abs(target - progress) < 0.001;
+      Math.abs(target - progress) < 0.25;
     progress = snap
       ? target
       : target + (progress - target) * Math.exp(-elapsed / 65);
 
-    cover.style.setProperty("--soft", smooth(progress / 0.15));
-    cover.style.setProperty("--deep", smooth((progress - 0.1) / 0.38));
-    cover.style.scale = progress
-      ? String(1 + 0.045 * smooth(progress / 0.48))
-      : "";
+    // Filter the original video layer. Overscan by three blur radii per side
+    // to keep the soft edge outside the hero, including portrait screens.
+    const blur = 6 * smooth((progress - inset - 32) / (span * 0.42));
+    cover.style.filter = blur ? `blur(${blur.toFixed(3)}px)` : "";
+    cover.style.scale = blur ? String(1 + (6 * blur) / shortSide) : "";
 
-    // Keep the heading, description, portraits and extension button together.
-    const fade = compact.matches
-      ? smooth((progress - 0.12) / 0.26)
-      : smooth((progress - 0.08) / 0.22);
-    copy.style.opacity = fade ? String(1 - fade) : "";
+    // The foreground softens a little earlier than the footage.
+    const fade = smooth((progress - inset - 12) / (span * 0.26));
+    copy.style.opacity = fade ? String(1 - fade ** 1.45) : "";
     copy.style.filter =
       fade && fade < 1 ? `blur(${(18 * fade).toFixed(2)}px)` : "";
     copy.classList.toggle("is-faded", fade === 1);
     return !snap;
   }
   function measure() {
-    heroHeight = hero.offsetHeight;
+    const height = hero.offsetHeight;
+    const side = Math.min(height, hero.offsetWidth);
+    if (height !== heroHeight || side !== shortSide) progress = undefined;
+    heroHeight = height;
+    shortSide = side;
     for (const item of items) {
       let y = 0;
       for (let n = item.el; n; n = n.offsetParent) y += n.offsetTop;
