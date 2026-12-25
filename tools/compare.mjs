@@ -79,7 +79,7 @@ try {
         section.querySelectorAll(".pair > figure .compare input[type=range]")
           .length,
     );
-    const roles = ["intro", "sunglasses", "puppet", "braids"];
+    const roles = ["intro", "sunglasses", "braids", "puppet"];
     const scenes = [...document.querySelectorAll(".film-cover video")];
     const buttons = [...document.querySelectorAll(".lp-gift")];
     const carouselReady =
