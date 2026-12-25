@@ -147,12 +147,15 @@ function bindCarousel(hero) {
     clearTimeout(timer);
     if (!interval) return;
     deadline ??= position() + interval;
-    const upcoming = nextScene();
-    if (!upcoming.src) {
-      upcoming.preload = "auto";
-      upcoming.src = upcoming.dataset.video;
+    // Give slow downloads two slots to buffer, but only seek the next clip.
+    for (let offset = 1; offset <= 2; offset++) {
+      const clip = scenes[(current + offset) % scenes.length];
+      if (clip.src) continue;
+      clip.preload = "auto";
+      clip.src = clip.dataset.video;
     }
     // Pre-seek without exposing this clip while it is buffering.
+    const upcoming = nextScene();
     if (upcoming !== visible) align(upcoming);
     timer = setTimeout(
       () => show((current + 1) % scenes.length, true),
