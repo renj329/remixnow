@@ -109,7 +109,7 @@ function bindCarousel(hero) {
   let visible = active;
   const videos = [active, ...scenes];
   videos.forEach(prepareScene);
-  // The intro uses one slot but is not part of the repeating character set.
+  // Split the shared duration across the opening shot and all four characters.
   let interval;
   const frame = 1 / 24;
   let inView = false;
@@ -137,7 +137,7 @@ function bindCarousel(hero) {
   for (const video of videos) {
     video.addEventListener("loadedmetadata", () => {
       if (Number.isFinite(video.duration) && video.duration > 0)
-        interval ??= video.duration / scenes.length;
+        interval ??= video.duration / videos.length;
       // A cold clip can become current while its first request is in flight.
       if (reduced.matches) return;
       const preload = deadline !== null && video === nextScene() && video !== visible;
