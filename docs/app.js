@@ -162,50 +162,100 @@ function bindCarousel(hero) {
   const videos = new Map(
     [active, ...scenes].map((img) => [img, prepareScene(img)]),
   );
+  const interval = 2;
   let inView = false;
   let timer;
   let pending = 0;
+  let elapsed = 0;
+  let startedAt = null;
+  let deadline = interval;
 
-  function schedule() {
-    clearTimeout(timer);
-    const video = videos.get(active);
-    if (!inView || document.hidden || reduced.matches) {
-      video.pause();
-      return;
-    }
-    if (!video.src) video.src = active.dataset.video;
-    video.play().catch(() => {
-      if (video.paused && videos.get(active) === video)
-        video.parentElement.classList.remove("is-playing");
+  // One clock for all five clips. Only time spent on the visible hero counts.
+  function position() {
+    if (startedAt === null) return elapsed;
+    return elapsed + (performance.now() - startedAt) / 1000;
+  }
+  function nextScene() {
+    return scenes[(current + 1) % scenes.length];
+  }
+  function align(image) {
+    const video = videos.get(image);
+    if (!Number.isFinite(video.duration) || !video.duration) return;
+    const time = image === active ? position() : deadline;
+    const target = time % video.duration;
+    // Avoid another seek for drift smaller than one frame.
+    if (Math.abs(video.currentTime - target) > 0.04) video.currentTime = target;
+  }
+  for (const [image, video] of videos) {
+    video.addEventListener("loadedmetadata", () => {
+      // A cold clip can become current while its first request is in flight.
+      if (image === active || image === nextScene()) align(image);
     });
-    const next = scenes[(current + 1) % scenes.length];
+  }
+
+  function queueSwitch() {
+    clearTimeout(timer);
+    const next = nextScene();
     const upcoming = videos.get(next);
     if (!upcoming.src) {
       upcoming.preload = "auto";
       upcoming.src = next.dataset.video;
     }
-    timer = setTimeout(() => show((current + 1) % scenes.length), 2000);
+    // Decode the frame needed at the next boundary before the crossfade.
+    align(next);
+    timer = setTimeout(
+      () => show((current + 1) % scenes.length, true),
+      Math.max(0, deadline - position()) * 1000,
+    );
   }
 
-  async function show(index) {
+  async function schedule() {
+    clearTimeout(timer);
+    const video = videos.get(active);
+    if (!inView || document.hidden || reduced.matches) {
+      elapsed = position();
+      startedAt = null;
+      video.pause();
+      return;
+    }
+    if (!video.src) video.src = active.dataset.video;
+    align(active);
+    const playback = video.play();
+    if (startedAt !== null) queueSwitch();
+    try {
+      await playback;
+    } catch {
+      if (video.paused && videos.get(active) === video)
+        video.parentElement.classList.remove("is-playing");
+    }
+    if (videos.get(active) !== video || !inView || document.hidden || reduced.matches)
+      return;
+    if (startedAt === null) {
+      // Exclude initial buffering from the opening shot's two seconds.
+      startedAt = performance.now();
+      queueSwitch();
+    } else if (!video.paused) {
+      align(active);
+    }
+  }
+
+  async function show(index, automatic = false) {
     const request = ++pending;
     clearTimeout(timer);
     const next = scenes[index];
-    if (!next.complete || !next.naturalWidth) {
+    if (!next.complete) {
       try {
         await next.decode();
       } catch {
-        if (request === pending) schedule();
-        return;
+        // The video can still play if its fallback image is unavailable.
       }
     }
     if (request !== pending) return;
+    // A click gives the selected character two seconds without rewinding.
+    const now = position();
+    deadline = (automatic && now < deadline + interval ? deadline : now) + interval;
     if (index !== current) {
-      const outgoing = videos.get(active);
-      const incoming = videos.get(next);
-      outgoing.pause();
-      if (incoming.duration > 0 && !reduced.matches)
-        incoming.currentTime = outgoing.currentTime % incoming.duration;
+      videos.get(active).pause();
       // Keep an opaque background under the incoming scene throughout the fade.
       hero.querySelector(".is-previous")?.classList.remove("is-previous");
       active.classList.replace("is-active", "is-previous");
